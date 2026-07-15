@@ -1,0 +1,167 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Syne", sans-serif;
+  --font-serif: "Cinzel", serif;
+  --font-sans: "Plus Jakarta Sans", sans-serif;
+  --font-mono: "Space Grotesk", sans-serif;
+  
+  --color-gold: #D4AF37;
+  --color-gold-light: #F3E5AB;
+  --color-gold-dark: #AA8B2C;
+  --color-matte-black: #0A0A0A;
+  --color-charcoal: #121212;
+  --color-pure-black: #050505;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #050505;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1a1a1a;
+  border-radius: 3px;
+  border: 1px solid rgba(212, 175, 55, 0.15);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #D4AF37;
+}
+
+/* Smooth Scrolling overrides */
+html {
+  scroll-behavior: smooth;
+  background-color: #050505;
+}
+
+/* Luxury visual helper animations */
+@keyframes gold-pulse {
+  0%, 100% {
+    text-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+  }
+  50% {
+    text-shadow: 0 0 25px rgba(212, 175, 55, 0.6);
+  }
+}
+
+.gold-glow {
+  animation: gold-pulse 4s infinite ease-in-out;
+}
+
+/* Custom visual utility classes */
+.glass-panel {
+  background: rgba(18, 18, 18, 0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.glass-panel-gold {
+  background: rgba(10, 10, 10, 0.8);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(212, 175, 55, 0.15);
+}
+
+.text-gradient-gold {
+  background: linear-gradient(135deg, #FFF 0%, #D4AF37 50%, #8C6D15 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.text-gradient-white {
+  background: linear-gradient(135deg, #FFFFFF 0%, rgba(255, 255, 255, 0.5) 70%, rgba(255, 255, 255, 0.1) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Hide default cursor in preview if Custom Luxury Cursor is enabled, but make sure it behaves normally on touch/interactive */
+.custom-cursor-active {
+  cursor: none;
+}
+.custom-cursor-active a, 
+.custom-cursor-active button, 
+.custom-cursor-active input, 
+.custom-cursor-active select, 
+.custom-cursor-active textarea, 
+.custom-cursor-active [role="button"] {
+  cursor: none;
+}
+
+/* Animations */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+.animate-float {
+  animation: float 6s infinite ease-in-out;
+}
+
+/* Luxury Shine & Gold Lines */
+@keyframes luxury-shine {
+  0% {
+    background-position: -200% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}
+
+.shine-gold-text {
+  background: linear-gradient(
+    90deg,
+    #ffffff 0%,
+    #D4AF37 35%,
+    #FFF4CC 50%,
+    #D4AF37 65%,
+    #ffffff 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: luxury-shine 5s linear infinite;
+  filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.35));
+}
+
+@keyframes draw-lines {
+  0% {
+    stroke-dashoffset: 1000;
+    filter: drop-shadow(0 0 4px rgba(212, 175, 55, 0.4));
+  }
+  50% {
+    filter: drop-shadow(0 0 15px rgba(212, 175, 55, 0.9));
+  }
+  100% {
+    stroke-dashoffset: 0;
+    filter: drop-shadow(0 0 4px rgba(212, 175, 55, 0.4));
+  }
+}
+
+.glow-line-svg {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  animation: draw-lines 8s linear infinite;
+}
+
+/* Micro-pop Luxury Hover Class */
+.hover-pop-luxury {
+  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hover-pop-luxury:hover {
+  transform: scale(1.04) translateY(-12px);
+  border-color: #D4AF37;
+  box-shadow: 0 25px 50px -12px rgba(212, 175, 55, 0.25);
+  background: rgba(15, 15, 15, 0.95);
+}
+

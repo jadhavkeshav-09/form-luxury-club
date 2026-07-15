@@ -1,0 +1,3066 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { 
+  Dumbbell, 
+  Star, 
+  ArrowRight, 
+  Shield, 
+  Award, 
+  Sparkles, 
+  MapPin, 
+  Phone, 
+  Calendar, 
+  Clock, 
+  Check, 
+  ChevronDown, 
+  Menu, 
+  X, 
+  Activity, 
+  Flame, 
+  Zap, 
+  Mail, 
+  User, 
+  Compass, 
+  Send,
+  MessageSquare,
+  Instagram,
+  Youtube
+} from 'lucide-react';
+
+// ==========================================
+// STATIC DATA DECLARATIONS (Saves space & clean structure)
+// ==========================================
+
+const WHY_FORM = [
+  {
+    title: "Elite Personal Training",
+    desc: "Customized science-based transformation programs built around your physiological profile.",
+    icon: Award,
+    tag: "Result Focused"
+  },
+  {
+    title: "Luxury Training Environment",
+    desc: "A clean, sophisticated private facility designed for intense focus and total comfort.",
+    icon: Shield,
+    tag: "Ultra-Premium"
+  },
+  {
+    title: "World-Class Equipment",
+    desc: "Premium bio-mechanic strength gear from Technogym, Eleiko, and Hammer Strength.",
+    icon: Dumbbell,
+    tag: "Biomechanical Precision"
+  },
+  {
+    title: "Strength & Muscle Building",
+    desc: "Structured progressive overload protocols and body re-composition strategies.",
+    icon: Zap,
+    tag: "Peak Performance"
+  },
+  {
+    title: "Scientific Fat Loss",
+    desc: "Data-driven cardio, metabolic workouts, and modern body analysis.",
+    icon: Flame,
+    tag: "Metabolic Mastery"
+  },
+  {
+    title: "Functional Fitness",
+    desc: "Unlock true athleticism with mobility, high-intensity agility, and core strength.",
+    icon: Activity,
+    tag: "True Movement"
+  },
+  {
+    title: "Precision Nutrition Guidance",
+    desc: "Tailored lifestyle macros and recovery tracking to guarantee fat loss and lean gains.",
+    icon: Compass,
+    tag: "Bio-nutrition"
+  },
+  {
+    title: "Complete Transformation Coaching",
+    desc: "24/7 accountability, lifestyle habits guidance, and continuous progress metrics.",
+    icon: Sparkles,
+    tag: "Full-spectrum"
+  }
+];
+
+const EQUIPMENT_ZONES = [
+  {
+    id: "strength",
+    title: "Strength Machines",
+    subtitle: "Technogym Selection & Bio-Strength",
+    desc: "Biomedical strength circuits with artificial intelligence to optimize resistance curves and posture.",
+    tags: ["A.I. Back-resistance", "Ergonomic Seats", "Integrated Rep Counters"],
+    image: "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?q=80&w=1200"
+  },
+  {
+    id: "functional",
+    title: "Functional Zone",
+    subtitle: "Custom Rogue Rigging & Turf Area",
+    desc: "Designed for athletic performance, explosive speed power, combat training, and agile movement.",
+    tags: ["15m Sled Track", "Custom Medicine Balls", "Heavy Battle Ropes"],
+    image: "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?q=80&w=1200"
+  },
+  {
+    id: "cardio",
+    title: "Cardio Zone",
+    subtitle: "Technogym Skillrun & Skillmill",
+    desc: "High-performance non-motorized and virtual reality running systems to maximize endurance.",
+    tags: ["Sled Push Simulation", "Parachute Resistance", "4K Immersive Trails"],
+    image: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?q=80&w=1200"
+  },
+  {
+    id: "olympic",
+    title: "Olympic Lifting",
+    subtitle: "Eleiko Swedish Steel Platforms",
+    desc: "Olympic-certified solid competition bars, premium bumpers, and calibrated metal weight disks.",
+    tags: ["Swedish Steel Bars", "Sound-Dampening Platforms", "Calibrated Plates"],
+    image: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=1200"
+  },
+  {
+    id: "recovery",
+    title: "Recovery Lounge",
+    subtitle: "Hyperice & Compression Therapy",
+    desc: "Dedicated sanctuary utilizing percussion massage, compression gear, and local heat therapy to accelerate muscle repair.",
+    tags: ["Normatec Boots", "Hypervolt Guns", "Infrared Heat Seats"],
+    image: "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?q=80&w=1200"
+  }
+];
+
+const STRENGTH_IMAGES = [
+  "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?q=80&w=1200",
+  "https://images.unsplash.com/photo-1517963879433-6ad2b056d712?q=80&w=1200",
+  "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?q=80&w=1200",
+  "https://images.unsplash.com/photo-1605296867304-46d5465a25f1?q=80&w=1200"
+];
+
+const MEMBERSHIPS = [
+  {
+    name: "Starter (Independent)",
+    price: 5999,
+    slotsLeft: 5,
+    description: "Perfect for disciplined, self-directed athletes looking for an ultra-luxury physical training environment.",
+    features: [
+      "Access to all standard premium mechanical training zones",
+      "World-class Technogym Bio-strength and Hammer Strength gear",
+      "Private climate-controlled lockers, steam room, and premium towel service",
+      "Complimentary multi-level basement car parking with valet validation",
+      "Initial 1-on-1 structural postural assessment with Sudarshan Jadhav"
+    ],
+    recommended: false,
+    cta: "Secure Priority Access"
+  },
+  {
+    name: "Premium (Transformation)",
+    price: 12999,
+    slotsLeft: 3,
+    description: "The complete physical transformation architecture. Supervised elite coaching program.",
+    features: [
+      "Everything in Starter plan + 24/7 VIP priority zone booking",
+      "12 Private 1-on-1 coaching sessions / Month with Senior Biomechanics Coach",
+      "Fully tailored weekly macronutrient and supplement mapping plans",
+      "Weekly diagnostic body fat assessment & postural alignment reviews",
+      "Unlimited access to hyperice recovery tools & compression lounge",
+      "Bespoke premium FORM athletic training apparel and shaker set"
+    ],
+    recommended: true,
+    cta: "Apply for Transformation"
+  },
+  {
+    name: "1:1 Online Coaching",
+    price: 18999,
+    slotsLeft: 13,
+    description: "Elite transformation coaching anywhere in the world. Fully digital direct supervision.",
+    features: [
+      "Custom digital interactive workout schedules via our client terminal",
+      "Daily video posture & movement biomechanical review by Sudarshan Jadhav",
+      "Bespoke bio-nutrition coaching and tailored meal macro setups",
+      "Direct 24/7 WhatsApp concierge helpline for relentless daily accountability",
+      "Weekly private 30-minute progress video consultation & performance review",
+      "Priority physical access to the HSR Layout club during Bengaluru visits"
+    ],
+    recommended: false,
+    cta: "Secure Virtual Seat"
+  },
+  {
+    name: "Elite VIP (Presstige)",
+    price: 29999,
+    slotsLeft: 16,
+    description: "The peak of luxury physical coaching. Direct daily physical partnership with our founder.",
+    features: [
+      "Unlimited club access + private permanent locker and laundry service",
+      "Daily 1-on-1 private physical training sessions with Sudarshan Jadhav",
+      "Bi-weekly private performance consultation & clinical metric reviews",
+      "Priority VIP access to newly-launched physical recovery tools & systems",
+      "Custom clean premium meal delivery partnership options matching your macros",
+      "Unlimited guest passes (1 guest per visit, with lounge hospitality)"
+    ],
+    recommended: false,
+    cta: "Apply for VIP Prestige"
+  }
+];
+
+const TESTIMONIALS = [
+  {
+    quote: "Joining FORM has completely rewritten my relationship with health. Sudarshan Jadav is a master of biomechanics and progressive hypertrophy. In 6 months, I dropped 14kg of fat and put on serious lean muscle, but more importantly, my chronic back pain is completely gone.",
+    author: "Rohan Sen",
+    role: "Tech Lead & Angel Investor",
+    tag: "-14kg Fat Loss"
+  },
+  {
+    quote: "FORM is unlike any gym in Bengaluru. It's incredibly clean, the lighting is spectacular, and there's a deep focus here that you don't get in commercial gyms. It feels like training at an Olympic facility combined with a 5-star hotel lobby. Truly elite.",
+    author: "Ananya Hegde",
+    role: "Founder, Peak Creative",
+    tag: "Peak Athleticism"
+  },
+  {
+    quote: "The personalized coaching with Sudarshan is worth every rupee. He doesn't just count reps; he analyzes posture, sleep patterns, and daily energy logs. I gained 6kg of pure athletic muscle mass while decreasing my joint strain. Exceptional science-driven fitness.",
+    author: "Dr. Sandeep Rao",
+    role: "Orthopedic Surgeon",
+    tag: "+6kg Lean Mass"
+  }
+];
+
+const FAQS = [
+  {
+    q: "Where is FORM located exactly and is there parking available?",
+    a: "FORM is located in Sector 2, HSR Layout, Bengaluru—the premium heartbeat of South Bengaluru. Yes, we offer secure dedicated multi-level basement car and bike parking with complimentary valet validation for all active club members."
+  },
+  {
+    q: "How does the free luxury consultation work?",
+    a: "Your complimentary session includes a 30-minute posture, structural mobility, and bio-impedance body composition analysis, followed by a personalized training block tailored specifically to your goals by Sudarshan Jadhav or an elite senior coach."
+  },
+  {
+    q: "What brands of equipment does FORM feature?",
+    a: "We feature exclusively premium global hardware brands including state-of-the-art biomechanical machine lines from Technogym (Italy), Hammer Strength plate-loaded racks, and authentic Olympic bars and bumper plates from Eleiko (Sweden)."
+  },
+  {
+    q: "Is personal training mandatory at FORM?",
+    a: "No, personal training is not mandatory. You are welcome to train independently on our Starter plans. However, our highly-sought premium and elite programs feature integrated personalized coaching which delivers 3x faster results through deep scientific metrics."
+  },
+  {
+    q: "Can I freeze or pause my membership if I travel?",
+    a: "Yes. Premium and Elite members can freeze their membership free of charge for up to 30 days per calendar year. Starter plans can freeze for up to 14 days. Simply log a request through our concierge support desk."
+  },
+  {
+    q: "Are nutrition and macro mapping included in the fees?",
+    a: "Yes, personalized dietary mapping, calorie tracking setup, and weekly performance macros review are fully integrated into both our Premium and Elite VIP membership packages to ensure maximum transformation efficiency."
+  }
+];
+
+const GALLERY_PHOTOS = [
+  { url: "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?q=80&w=800", cat: "interiors", title: "Biomechanical Suite" },
+  { url: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=800", cat: "equipment", title: "Eleiko Lifting Bay" },
+  { url: "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?q=80&w=800", cat: "training", title: "Performance Coaching" },
+  { url: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?q=80&w=800", cat: "equipment", title: "Skillrun Terminals" },
+  { url: "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?q=80&w=800", cat: "interiors", title: "Recovery Sanctuary" },
+  { url: "https://images.unsplash.com/photo-1605296867304-46d5465a25f1?q=80&w=800", cat: "training", title: "Discipline & Form" }
+];
+
+// ==========================================
+// SCROLL-TRIGGERED ANIMATIONS SUPPORT
+// ==========================================
+
+const ScrollReveal: React.FC<{ children: React.ReactNode; delay?: number }> = ({ children, delay = 0 }) => {
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.94, y: 50 }}
+      whileInView={{ opacity: 1, scale: 1, y: 0 }}
+      viewport={{ once: true, margin: "-80px" }}
+      transition={{ 
+        type: "spring", 
+        stiffness: 70, 
+        damping: 18, 
+        delay,
+        duration: 0.95
+      }}
+      className="relative w-full"
+    >
+      {/* Soft golden glowing light that appears directly underneath each section as it pops into view */}
+      <motion.div 
+        initial={{ opacity: 0, scale: 0.6 }}
+        whileInView={{ opacity: 0.25, scale: 1 }}
+        viewport={{ once: true }}
+        transition={{ duration: 1.5, delay: delay + 0.2 }}
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[350px] sm:w-[550px] h-[350px] sm:h-[550px] bg-gradient-to-r from-[#D4AF37]/10 via-[#D4AF37]/3 to-transparent blur-[120px] rounded-full pointer-events-none -z-10"
+      />
+      {children}
+    </motion.div>
+  );
+};
+
+const ParallaxImage: React.FC<{
+  src: string;
+  alt: string;
+  className?: string;
+  speed?: number;
+}> = ({ src, alt, className = "", speed = -0.06 }) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [offsetY, setOffsetY] = useState(0);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handleScroll = () => {
+      if (!containerRef.current) return;
+      const rect = containerRef.current.getBoundingClientRect();
+      const viewportHeight = window.innerHeight;
+      
+      // Calculate how far the element is from the center of the viewport
+      const elementCenter = rect.top + rect.height / 2;
+      const viewportCenter = viewportHeight / 2;
+      const distanceFromCenter = elementCenter - viewportCenter;
+      
+      // Compute translation
+      setOffsetY(distanceFromCenter * speed);
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    // Run initially to set correct position
+    handleScroll();
+
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [speed]);
+
+  return (
+    <div ref={containerRef} className="relative w-full h-full overflow-hidden">
+      <div 
+        className="absolute inset-0 w-full h-[116%] -top-[8%] left-0"
+        style={{
+          transform: `translate3d(0, ${offsetY}px, 0)`,
+          willChange: "transform",
+        }}
+      >
+        <img
+          src={src}
+          alt={alt}
+          className={`w-full h-full object-cover pointer-events-none ${className}`}
+        />
+      </div>
+    </div>
+  );
+};
+
+const StaggerContainer: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  return (
+    <motion.div
+      initial="hidden"
+      whileInView="show"
+      viewport={{ once: true, margin: "-50px" }}
+      variants={{
+        hidden: {},
+        show: {
+          transition: {
+            staggerChildren: 0.1
+          }
+        }
+      }}
+    >
+      {children}
+    </motion.div>
+  );
+};
+
+const StaggerItem: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  return (
+    <motion.div
+      variants={{
+        hidden: { opacity: 0, y: 20 },
+        show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] } }
+      }}
+    >
+      {children}
+    </motion.div>
+  );
+};
+
+const TiltCard: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = "" }) => {
+  const [rotateX, setRotateX] = useState(0);
+  const [rotateY, setRotateY] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!cardRef.current) return;
+    const card = cardRef.current;
+    const rect = card.getBoundingClientRect();
+    const width = rect.width;
+    const height = rect.height;
+    
+    const xPx = e.clientX - rect.left;
+    const yPx = e.clientY - rect.top;
+    
+    const mouseX = xPx - width / 2;
+    const mouseY = yPx - height / 2;
+    
+    const maxTilt = 8;
+    const rY = (mouseX / (width / 2)) * maxTilt;
+    const rX = -(mouseY / (height / 2)) * maxTilt;
+    
+    setRotateX(rX);
+    setRotateY(rY);
+    setMousePos({ x: xPx, y: yPx });
+  };
+
+  const handleMouseLeave = () => {
+    setIsHovered(false);
+    setRotateX(0);
+    setRotateY(0);
+  };
+
+  return (
+    <div
+      ref={cardRef}
+      onMouseMove={handleMouseMove}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={handleMouseLeave}
+      className="relative h-full"
+      style={{
+        perspective: 1000,
+      }}
+    >
+      <motion.div
+        animate={{
+          rotateX: isHovered ? rotateX : 0,
+          rotateY: isHovered ? rotateY : 0,
+          scale: isHovered ? 1.03 : 1,
+        }}
+        transition={{
+          type: "spring",
+          stiffness: 400,
+          damping: 25,
+        }}
+        style={{
+          transformStyle: "preserve-3d",
+        }}
+        className={`h-full border rounded-lg p-8 flex flex-col justify-between group transition-all duration-300 relative overflow-hidden ${
+          isHovered 
+            ? "border-[#D4AF37]/50 shadow-[0_0_35px_rgba(212,175,55,0.35)] bg-[#0A0A0A]" 
+            : "border-white/5 bg-[#050505]/60"
+        } ${className}`}
+      >
+        {/* Dynamic golden flashlight flare inside the card following the mouse */}
+        {isHovered && (
+          <div 
+            className="absolute inset-0 pointer-events-none rounded-lg overflow-hidden z-0"
+            style={{
+              background: `radial-gradient(220px circle at ${mousePos.x}px ${mousePos.y}px, rgba(212, 175, 55, 0.18), transparent 100%)`,
+            }}
+          />
+        )}
+        <div className="relative z-10 w-full h-full flex flex-col justify-between">
+          {children}
+        </div>
+      </motion.div>
+    </div>
+  );
+};
+
+export default function App() {
+  // ==========================================
+  // COMPONENT STATE & SYSTEMS
+  // ==========================================
+
+  // Loading Screen
+  const [loading, setLoading] = useState(true);
+  const [loadingProgress, setLoadingProgress] = useState(0);
+
+  // App Interactive States
+  const [activeZone, setActiveZone] = useState("strength");
+  const [strengthImageIndex, setStrengthImageIndex] = useState(0);
+  const [billingPeriod, setBillingPeriod] = useState<"monthly" | "yearly">("yearly");
+
+  // AI Concierge Chat Box State
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const [chatMessages, setChatMessages] = useState<Array<{ sender: 'user' | 'ai', text: string, timestamp: string }>>([
+    {
+      sender: 'ai',
+      text: "Greetings. Welcome to FORM Sector 2, HSR Layout, Bengaluru. I am your elite virtual AI Concierge. How can I assist with your strength, biomechanics, or membership inquiries today?",
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    }
+  ]);
+  const [chatInput, setChatInput] = useState("");
+  const [isAiTyping, setIsAiTyping] = useState(false);
+  const [activeFaq, setActiveFaq] = useState<number | null>(0);
+  const [galleryFilter, setGalleryFilter] = useState("all");
+  const [activeTestimonial, setActiveTestimonial] = useState(0);
+  const [testiTouchStart, setTestiTouchStart] = useState<number | null>(null);
+  const [testiTouchEnd, setTestiTouchEnd] = useState<number | null>(null);
+  const [activeSection, setActiveSection] = useState("");
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  // Before & After Interactive Slider (0% to 100% position)
+  const [sliderPosition, setSliderPosition] = useState(50);
+  const sliderRef = useRef<HTMLDivElement>(null);
+  const [isSliding, setIsSliding] = useState(false);
+
+  // Luxury Custom Cursor coordinates
+  const [cursorPos, setCursorPos] = useState({ x: -100, y: -100 });
+  const [cursorHovered, setCursorHovered] = useState(false);
+  const [cursorDisabled, setCursorDisabled] = useState(false);
+
+  // Consultation Booking Modal State
+  const [bookingModalOpen, setBookingModalOpen] = useState(false);
+  const [bookingSuccess, setBookingSuccess] = useState(false);
+  const [bookingDetails, setBookingDetails] = useState({
+    name: "",
+    phone: "",
+    email: "",
+    goal: "Strength & Muscle Building",
+    timing: "Morning (6 AM - 10 AM)",
+    notes: ""
+  });
+  
+  // Real Local Database (localStorage) of saved consultation requests
+  const [savedLeads, setSavedLeads] = useState<any[]>([]);
+  const [generatedTicket, setGeneratedTicket] = useState<string>("");
+
+  // In-App Notification Toast
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  // Real-time Clock for HSR Layout
+  const [localTime, setLocalTime] = useState("");
+
+  // Stats Counters state (Trigger on mount / scroll emulation)
+  const [statsCounters, setStatsCounters] = useState({
+    experience: 0,
+    transformations: 0,
+    sessions: 0,
+    satisfaction: 0
+  });
+
+  // Newsletter state
+  const [newsletterEmail, setNewsletterEmail] = useState("");
+  const [newsletterSubbed, setNewsletterSubbed] = useState(false);
+
+  // Video Mode vs Photography Fallback Mode for Hero
+  const [heroMode, setHeroMode] = useState<"video" | "photo">("video");
+
+  // Cinematic scroll animation states
+  const [scrollY, setScrollY] = useState(0);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [sliderOffsetY, setSliderOffsetY] = useState(0);
+
+  // Sync scrollY, scrollProgress, and sliderOffsetY
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+      setScrollY(currentScrollY);
+
+      const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
+      if (totalHeight > 0) {
+        const progress = (currentScrollY / totalHeight) * 100;
+        setScrollProgress(Math.min(100, Math.max(0, progress)));
+      } else {
+        setScrollProgress(0);
+      }
+
+      // Calculate slider parallax offset
+      if (sliderRef.current) {
+        const rect = sliderRef.current.getBoundingClientRect();
+        const viewportHeight = window.innerHeight;
+        const elementCenter = rect.top + rect.height / 2;
+        const viewportCenter = viewportHeight / 2;
+        const distanceFromCenter = elementCenter - viewportCenter;
+        setSliderOffsetY(distanceFromCenter * -0.05);
+      }
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
+
+  // ==========================================
+  // EFFECT HOOKS
+  // ==========================================
+
+  // Timed luxury landing intro duration (3000ms) with progressive counter updates
+  useEffect(() => {
+    const duration = 3000; // 3 seconds total loader
+    const intervalTime = 30; // update progress every 30ms
+    const totalSteps = duration / intervalTime;
+    let currentStep = 0;
+
+    const timer = setInterval(() => {
+      currentStep++;
+      const nextProgress = Math.min(Math.round((currentStep / totalSteps) * 100), 100);
+      setLoadingProgress(nextProgress);
+
+      if (currentStep >= totalSteps) {
+        clearInterval(timer);
+        setLoading(false);
+      }
+    }, intervalTime);
+
+    return () => clearInterval(timer);
+  }, []);
+
+  // Automatically advance strength zone showcase photos every 3 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setStrengthImageIndex((prev) => (prev === STRENGTH_IMAGES.length - 1 ? 0 : prev + 1));
+    }, 3000);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Sync saved leads from localStorage on load
+  useEffect(() => {
+    const leads = localStorage.getItem("form_consultation_leads");
+    if (leads) {
+      setSavedLeads(JSON.parse(leads));
+    }
+  }, []);
+
+  // Real-time Clock effect
+  useEffect(() => {
+    const updateClock = () => {
+      const now = new Date();
+      // Format to Bengaluru / India Standard Time
+      const options: Intl.DateTimeFormatOptions = {
+        timeZone: 'Asia/Kolkata',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true
+      };
+      setLocalTime(now.toLocaleTimeString('en-US', options));
+    };
+
+    updateClock();
+    const clockTimer = setInterval(updateClock, 1000);
+    return () => clearInterval(clockTimer);
+  }, []);
+
+  // Smooth Count-Up statistics triggers
+  useEffect(() => {
+    if (loading) return;
+
+    const runCounters = () => {
+      const duration = 2000; // 2 seconds
+      const steps = 50;
+      const stepTime = duration / steps;
+      let currentStep = 0;
+
+      const interval = setInterval(() => {
+        currentStep++;
+        setStatsCounters({
+          experience: Math.min(7, Math.round((7 / steps) * currentStep)),
+          transformations: Math.min(500, Math.round((500 / steps) * currentStep)),
+          sessions: Math.min(1000, Math.round((1000 / steps) * currentStep)),
+          satisfaction: Math.min(95, Math.round((95 / steps) * currentStep))
+        });
+
+        if (currentStep >= steps) {
+          clearInterval(interval);
+        }
+      }, stepTime);
+    };
+
+    runCounters();
+  }, [loading]);
+
+  // Track cursor movement for high-end luxury mouse dot
+  useEffect(() => {
+    const updateCursor = (e: MouseEvent) => {
+      setCursorPos({ x: e.clientX, y: e.clientY });
+    };
+
+    const handleMouseOver = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      const isInteractive = 
+        target.tagName === 'BUTTON' || 
+        target.tagName === 'A' || 
+        target.tagName === 'INPUT' || 
+        target.tagName === 'SELECT' || 
+        target.closest('button') || 
+        target.closest('a') || 
+        target.classList.contains('interactive-hover');
+
+      setCursorHovered(!!isInteractive);
+    };
+
+    window.addEventListener('mousemove', updateCursor);
+    window.addEventListener('mouseover', handleMouseOver);
+
+    return () => {
+      window.removeEventListener('mousemove', updateCursor);
+      window.removeEventListener('mouseover', handleMouseOver);
+    };
+  }, []);
+
+  // Scroll tracking to update active section in header
+  useEffect(() => {
+    const sectionIds = ["why-choose", "equipment", "pricing", "success", "founder", "faq", "contact"];
+    const handleScroll = () => {
+      // If at the top of the page, no section is active
+      if (window.scrollY < 150) {
+        setActiveSection("");
+        return;
+      }
+
+      let currentActive = "";
+      
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (el) {
+          const rect = el.getBoundingClientRect();
+          // Element occupies the active viewport area if its top is above 260px and bottom is below 260px
+          if (rect.top <= 260 && rect.bottom >= 260) {
+            currentActive = id;
+            break;
+          }
+        }
+      }
+      
+      // Fallback: if we scrolled to the absolute bottom of the page, highlight the last item (HSR Club)
+      if (window.scrollY >= 150 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 100) {
+        currentActive = "contact";
+      }
+
+      setActiveSection(currentActive);
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    // Trigger after layout settles
+    const timer = setTimeout(handleScroll, 200);
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      clearTimeout(timer);
+    };
+  }, []);
+
+  // Auto-advance testimonials carousel every 5 seconds (5000ms)
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveTestimonial((prev) => (prev === TESTIMONIALS.length - 1 ? 0 : prev + 1));
+    }, 5000);
+
+    return () => clearInterval(timer);
+  }, [activeTestimonial]);
+
+  // ==========================================
+  // USER INTERACTION HANDLERS
+  // ==========================================
+
+  const showToast = (message: string) => {
+    setToastMessage(message);
+    setTimeout(() => setToastMessage(null), 4000);
+  };
+
+  // Draggable slider action
+  const handleSliderMove = (clientX: number) => {
+    if (!sliderRef.current) return;
+    const rect = sliderRef.current.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const percentage = Math.max(0, Math.min(100, (x / rect.width) * 100));
+    setSliderPosition(percentage);
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (e.touches.length > 0) {
+      handleSliderMove(e.touches[0].clientX);
+    }
+  };
+
+  const handleMouseDown = () => setIsSliding(true);
+  const handleMouseUp = () => setIsSliding(false);
+
+  useEffect(() => {
+    const handleGlobalMouseUp = () => setIsSliding(false);
+    const handleGlobalMouseMove = (e: MouseEvent) => {
+      if (isSliding) {
+        handleSliderMove(e.clientX);
+      }
+    };
+
+    if (isSliding) {
+      window.addEventListener('mouseup', handleGlobalMouseUp);
+      window.addEventListener('mousemove', handleGlobalMouseMove);
+    }
+
+    return () => {
+      window.removeEventListener('mouseup', handleGlobalMouseUp);
+      window.removeEventListener('mousemove', handleGlobalMouseMove);
+    };
+  }, [isSliding]);
+
+  // Testimonials Swipe-to-Scroll support on Mobile devices
+  const handleTestiTouchStart = (e: React.TouchEvent) => {
+    setTestiTouchStart(e.targetTouches[0].clientX);
+  };
+
+  const handleTestiTouchMove = (e: React.TouchEvent) => {
+    setTestiTouchEnd(e.targetTouches[0].clientX);
+  };
+
+  const handleTestiTouchEnd = () => {
+    if (testiTouchStart === null || testiTouchEnd === null) return;
+    const distance = testiTouchStart - testiTouchEnd;
+    const isLeftSwipe = distance > 50;
+    const isRightSwipe = distance < -50;
+
+    if (isLeftSwipe) {
+      // Next testimonial
+      setActiveTestimonial((prev) => (prev === TESTIMONIALS.length - 1 ? 0 : prev + 1));
+      showToast(`Swiped to next testimonial`);
+    } else if (isRightSwipe) {
+      // Previous testimonial
+      setActiveTestimonial((prev) => (prev === 0 ? TESTIMONIALS.length - 1 : prev - 1));
+      showToast(`Swiped to previous testimonial`);
+    }
+
+    setTestiTouchStart(null);
+    setTestiTouchEnd(null);
+  };
+
+  // Booking Form Submission handler
+  const handleBookingSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!bookingDetails.name || !bookingDetails.phone) {
+      showToast("Please provide your Name and Phone Number.");
+      return;
+    }
+
+    // Generate ticket ID
+    const ticketId = `FRM-${Math.floor(100000 + Math.random() * 900000)}`;
+    setGeneratedTicket(ticketId);
+
+    const newLead = {
+      id: ticketId,
+      timestamp: new Date().toLocaleString(),
+      ...bookingDetails
+    };
+
+    const updatedLeads = [newLead, ...savedLeads];
+    setSavedLeads(updatedLeads);
+    localStorage.setItem("form_consultation_leads", JSON.stringify(updatedLeads));
+
+    setBookingSuccess(true);
+    setBookingModalOpen(true);
+    showToast(`Consultation Ticket Generated: ${ticketId}`);
+  };
+
+  // Newsletter Submission
+  const handleNewsletterSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newsletterEmail.includes("@")) {
+      showToast("Please enter a valid email address.");
+      return;
+    }
+    setNewsletterSubbed(true);
+    showToast("Subscribed! Welcome to the FORM Elite Newsletter.");
+    setNewsletterEmail("");
+  };
+
+  // AI Chat Box message dispatcher
+  const handleSendMessage = (textToSend?: string) => {
+    const userMsg = textToSend || chatInput;
+    if (!userMsg.trim()) return;
+
+    // Add user message to history
+    const updatedMessages = [
+      ...chatMessages,
+      {
+        sender: 'user' as const,
+        text: userMsg,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      }
+    ];
+    setChatMessages(updatedMessages);
+    setChatInput("");
+    setIsAiTyping(true);
+
+    // AI response simulation with elite, luxury branding responses
+    setTimeout(() => {
+      let replyText = "Thank you for contacting FORM Concierge. Your inquiry has been prioritized. Founder Sudarshan Jadhav or our Club Registrar will contact you directly to help craft your premium physical architecture. What is your contact phone number to secure an elite tour slot?";
+      const msgLower = userMsg.toLowerCase();
+
+      if (msgLower.includes("slot") || msgLower.includes("few") || msgLower.includes("only few") || msgLower.includes("left")) {
+        replyText = "Indeed. To preserve our pristine, private, zero-crowding environment in HSR Layout, we operate with maximum strict member caps. Currently, Starter has 5 slots left, Premium has 3 slots left, 1:1 Online Coaching has only 13 slots left, and Elite VIP has just 16 slots remaining. We suggest reserving yours now.";
+      } else if (msgLower.includes("online") || msgLower.includes("1:1") || msgLower.includes("coaching") || msgLower.includes("virtual")) {
+        replyText = "Our brand-new '1:1 Online Coaching' is priced at INR 18,999/mo (billed monthly). It is our premium virtual transformation program: featuring daily video form review and biomechanical analysis directly with Sudarshan Jadhav, custom bio-nutrition planning, 24/7 direct WhatsApp access, and weekly alignment consults. There are currently only 13 slots left!";
+      } else if (msgLower.includes("sudarshan") || msgLower.includes("coach") || msgLower.includes("founder") || msgLower.includes("jadhav")) {
+        replyText = "Our founder and principal biomechanics consultant, Sudarshan Jadhav, is a master of progressive hypertrophy and structural movement. He has coached over 500 elite business professionals, orthopedic surgeons, and founders in South Bengaluru to structural perfection.";
+      } else if (msgLower.includes("starter") || msgLower.includes("price") || msgLower.includes("membership") || msgLower.includes("cost") || msgLower.includes("premium") || msgLower.includes("fee") || msgLower.includes("plan")) {
+        replyText = "Our elite packages are: Starter at INR 5,999/mo (5 slots left), Premium at INR 12,999/mo with 12 PT sessions/mo (3 slots left), 1:1 Online Coaching at INR 18,999/mo (13 slots left), and Elite VIP at INR 29,999/mo (16 slots left). All fees support a world-class training sanctuary. Would you like to schedule a tour?";
+      } else if (msgLower.includes("location") || msgLower.includes("hsr") || msgLower.includes("where") || msgLower.includes("address") || msgLower.includes("bengaluru")) {
+        replyText = "FORM is located in Sector 2, HSR Layout, Bengaluru—the vibrant, premier heartbeat of South Bengaluru. We offer secure dedicated basement vehicle parking with complimentary valet service for our distinguished members. Our hours are 6:00 AM to 10:00 PM daily.";
+      } else if (msgLower.includes("equipment") || msgLower.includes("machine") || msgLower.includes("technogym") || msgLower.includes("hardware") || msgLower.includes("eleiko")) {
+        replyText = "We offer a zero-compromise mechanical environment. This includes bespoke Italian Technogym Bio-strength lines with AI-loaded resistance, premium Rogue rigging, and genuine Swedish Eleiko Olympic platforms. Our hardware is configured to maximize biomechanical hypertrophy while shielding joint health.";
+      }
+
+      setChatMessages(prev => [
+        ...prev,
+        {
+          sender: 'ai' as const,
+          text: replyText,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        }
+      ]);
+      setIsAiTyping(false);
+    }, 1100);
+  };
+
+  const triggerCall = () => {
+    showToast("Opening direct line to FORM Concierge HSR: +91 98860 00000");
+    window.location.href = "tel:+919886000000";
+  };
+
+  const triggerWhatsApp = () => {
+    showToast("Initiating secure chat with Head Coach Sudarshan...");
+    const url = "https://wa.me/919886000000?text=Hi%20Sudarshan,%20I%20would%20like%20to%20book%20a%20private%20tour%20and%20fitness%20consultation%20at%20FORM%20HSR%20Layout.";
+    window.open(url, "_blank");
+  };
+
+  const copyAddress = () => {
+    navigator.clipboard.writeText("FORM, Sector 2, HSR Layout, Bengaluru, Karnataka 560102");
+    showToast("FORM HSR Address copied to clipboard!");
+  };
+
+  // Filter gallery items
+  const filteredGallery = galleryFilter === "all" 
+    ? GALLERY_PHOTOS 
+    : GALLERY_PHOTOS.filter(photo => photo.cat === galleryFilter);
+
+  // Price calculations with toggles
+  const getCalculatedPrice = (basePrice: number) => {
+    if (billingPeriod === "yearly") {
+      // 20% discount for annual billing
+      return Math.round((basePrice * 0.8));
+    }
+    return basePrice;
+  };
+
+  return (
+    <div className={`min-h-screen bg-[#050505] text-[#F5F5F5] font-sans selection:bg-[#D4AF37] selection:text-black overflow-x-hidden ${!cursorDisabled ? 'custom-cursor-active' : ''}`}>
+      
+      {/* ==========================================
+          LUXURY CUSTOM CURSOR
+          ========================================== */}
+      {!cursorDisabled && (
+        <div 
+          className="fixed pointer-events-none z-[9999] -translate-x-1/2 -translate-y-1/2 transition-all duration-75 ease-out hidden md:block"
+          style={{ 
+            left: `${cursorPos.x}px`, 
+            top: `${cursorPos.y}px`,
+          }}
+        >
+          {/* Inner solid gold dot */}
+          <div className={`w-2 h-2 bg-[#D4AF37] rounded-full transition-all duration-300 ${cursorHovered ? 'scale-150' : 'scale-100'}`} />
+          {/* Outer floating light halo */}
+          <div className={`absolute -inset-2 rounded-full border border-[#D4AF37]/30 transition-all duration-300 ${cursorHovered ? 'scale-175 bg-[#D4AF37]/5 border-[#D4AF37]' : 'scale-100'}`} />
+        </div>
+      )}
+
+      {/* ==========================================
+          LUXURY TOAST NOTIFICATION
+          ========================================== */}
+      {toastMessage && (
+        <div className="fixed bottom-6 right-6 z-[9999] max-w-sm glass-panel-gold px-6 py-4 rounded-lg shadow-2xl flex items-center gap-3 animate-float">
+          <div className="w-2 h-2 rounded-full bg-[#D4AF37] animate-pulse" />
+          <p className="text-xs font-mono uppercase tracking-wider text-[#F5F5F5]">{toastMessage}</p>
+        </div>
+      )}
+
+      {/* ==========================================
+          CINEMATIC OVERLAYS & SCROLL INDICATORS
+          ========================================== */}
+      {!loading && (
+        <>
+          {/* Subtle ambient lighting gold glow behind the text */}
+          <div 
+            className="fixed inset-0 pointer-events-none z-[8] opacity-70 transition-opacity duration-300"
+            style={{
+              background: `radial-gradient(circle at 50% 50%, rgba(212, 175, 55, 0.16) 0%, transparent 60%)`,
+            }}
+          />
+        </>
+      )}
+
+      {/* ==========================================
+          LOADING SCREEN INTRO (Cinematic & Award-Winning)
+          ========================================== */}
+      <AnimatePresence>
+        {loading && (
+          <motion.div 
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 1.0, ease: [0.16, 1, 0.3, 1] }}
+            className="fixed inset-0 bg-[#050505] z-[10000] flex flex-col items-center justify-center overflow-hidden"
+          >
+            {/* Subtle ambient lighting gold glow behind the loader */}
+            <div 
+              className="absolute inset-0 pointer-events-none transition-opacity duration-1000"
+              style={{
+                background: `radial-gradient(circle at 50% 50%, rgba(212, 175, 55, ${0.08 + (loadingProgress / 100) * 0.12}) 0%, transparent 60%)`,
+              }}
+            />
+
+            <div className="flex flex-col items-center justify-center w-full max-w-5xl px-6 relative">
+              
+              {/* FORM Logo: Fades in beautifully after 20% progress */}
+              <motion.div
+                initial={{ opacity: 0, y: 15, scale: 0.96 }}
+                animate={{ 
+                  opacity: loadingProgress >= 20 ? 1 : 0, 
+                  y: loadingProgress >= 20 ? 0 : 15,
+                  scale: loadingProgress >= 20 ? 1.02 : 0.96
+                }}
+                transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+                className="text-center select-none"
+              >
+                <h1 className="font-display font-black tracking-[0.25em] text-white shine-gold-text text-5xl sm:text-7xl md:text-8xl lg:text-9xl xl:text-[10rem] uppercase leading-none filter drop-shadow-[0_0_40px_rgba(212,175,55,0.22)] select-none">
+                  FORM
+                </h1>
+              </motion.div>
+
+              {/* Animated Gold Line - Begins immediately and scales up */}
+              <div className="w-48 sm:w-64 h-[1px] bg-white/5 relative overflow-hidden mt-6 rounded-full">
+                <motion.div 
+                  className="absolute top-0 left-0 h-full bg-[#D4AF37] shadow-[0_0_12px_#D4AF37]"
+                  style={{ width: `${loadingProgress}%` }}
+                />
+              </div>
+
+              {/* Precise luxury digital counter */}
+              <div className="mt-3 font-mono text-[9px] tracking-[0.3em] text-[#D4AF37]/85 uppercase select-none flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#D4AF37] animate-pulse" />
+                <span>Synchronizing Systems — {String(loadingProgress).padStart(3, '0')}%</span>
+              </div>
+
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Main page content wrapper with a luxury smooth fade-in after loading completes */}
+      <div className={`transition-opacity duration-1000 ${loading ? "opacity-0" : "opacity-100"}`}>
+
+        {/* Slim fixed gold scroll progress bar at the very top of the viewport */}
+        <div className="fixed top-0 left-0 right-0 h-[3px] bg-white/5 z-[60] pointer-events-none">
+          <div 
+            className="h-full bg-[#D4AF37] shadow-[0_0_10px_#D4AF37,0_0_4px_#D4AF37] transition-all duration-150 ease-out rounded-r-full"
+            style={{ width: `${scrollProgress}%` }}
+          />
+        </div>
+
+      {/* ==========================================
+          HEADER / STICKY GLASS NAVBAR
+          ========================================== */}
+      <header 
+        className={`fixed top-0 left-0 right-0 h-20 w-full z-50 transition-all duration-300 ${
+          scrollY > 20 
+            ? "glass-panel border-b border-white/5 bg-[#0A0A0A]/85 backdrop-blur-md shadow-lg" 
+            : "bg-transparent border-b border-transparent"
+        }`}
+      >
+        <div className="max-w-7xl mx-auto h-full px-6 md:px-12 flex justify-between items-center">
+          
+          {/* Left-aligned block with specific spacing between Logo and first navigation item */}
+          <div className="flex items-center gap-24 xl:gap-36">
+            {/* Logo with gold accent block */}
+            <a href="#" className="flex items-center gap-1.5 group shrink-0">
+              <svg 
+                className="w-8 h-8 text-[#D4AF37] shrink-0 transition-all duration-500 scale-100 opacity-100"
+                viewBox="0 0 100 100" 
+                fill="none" 
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <polygon points="50,5 90,25 90,75 50,95 10,75 10,25" stroke="#D4AF37" strokeWidth="2.5" className="glow-line-svg" fill="none" />
+                <path d="M38 30H65V38H46V48H60V56H46V70H38V30Z" fill="#D4AF37" />
+              </svg>
+              <span 
+                className="font-display text-2xl font-black tracking-tighter text-white group-hover:text-[#D4AF37] transition-all duration-300 shine-gold-text opacity-100"
+              >
+                FORM
+              </span>
+            </a>
+
+            {/* Desktop Links (Highly Spaced, Non-Congested Elegant Typography with Active Section Glow) */}
+            <nav className="hidden lg:flex items-center gap-5 xl:gap-8 text-[10px] uppercase tracking-[0.3em] font-bold">
+              {[
+                { id: "home", label: "Home" },
+                { id: "about", label: "About" },
+                { id: "equipment", label: "Training" },
+                { id: "pricing", label: "Membership" },
+                { id: "gallery", label: "Gallery" },
+                { id: "contact", label: "Contact" }
+              ].map((item) => {
+                const isActive = activeSection === item.id || (item.id === "home" && activeSection === "");
+                return (
+                  <a 
+                    key={item.id}
+                    href={item.id === "home" ? "#" : `#${item.id}`} 
+                    className={`transition-all duration-300 relative py-1.5 block ${
+                      isActive 
+                        ? "text-[#D4AF37] tracking-[0.35em] scale-110 font-extrabold drop-shadow-[0_0_12px_rgba(212,175,55,1)]" 
+                        : "text-white/60 hover:text-[#D4AF37] hover:tracking-[0.35em] hover:scale-105"
+                    }`}
+                  >
+                    {item.label}
+                    {isActive && (
+                      <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#D4AF37] rounded-full animate-pulse shadow-[0_0_10px_#D4AF37]" />
+                    )}
+                  </a>
+                );
+              })}
+            </nav>
+          </div>
+
+          {/* Action buttons & Accessibility toggles */}
+          <div className="hidden sm:flex items-center gap-4">
+            <button 
+              onClick={() => setCursorDisabled(!cursorDisabled)}
+              className="text-[9px] uppercase tracking-wider text-white/40 hover:text-[#D4AF37] transition-colors border border-white/5 hover:border-[#D4AF37]/20 px-2.5 py-1 rounded-full font-mono"
+              title="Toggle Custom Cursor for Accessibility"
+            >
+              Cursor: {cursorDisabled ? "Off" : "Active"}
+            </button>
+            <button 
+              onClick={() => setBookingModalOpen(true)}
+              className="px-6 py-2.5 border border-[#D4AF37] text-[#D4AF37] text-[10px] uppercase tracking-widest hover:bg-[#D4AF37] hover:text-black transition-all font-bold duration-300 shadow-lg hover:shadow-[#D4AF37]/20"
+            >
+              Book Trial
+            </button>
+          </div>
+
+          {/* Mobile Menu Toggle */}
+          <button 
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            className="lg:hidden p-2 text-white hover:text-[#D4AF37] transition-colors"
+          >
+            {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
+
+        {/* Mobile Navigation Dropdown */}
+        {isMobileMenuOpen && (
+          <div className="lg:hidden w-full bg-[#0A0A0A]/95 backdrop-blur-2xl border-b border-white/5 px-6 py-8 space-y-6 flex flex-col z-[49]">
+            {[
+              { id: "home", label: "Home" },
+              { id: "about", label: "About" },
+              { id: "equipment", label: "Training" },
+              { id: "pricing", label: "Membership" },
+              { id: "gallery", label: "Gallery" },
+              { id: "contact", label: "Contact" }
+            ].map((item) => {
+              const isActive = activeSection === item.id || (item.id === "home" && activeSection === "");
+              return (
+                <a 
+                  key={item.id}
+                  href={item.id === "home" ? "#" : `#${item.id}`} 
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className={`text-sm uppercase tracking-widest transition-all duration-300 flex items-center justify-between ${
+                    isActive 
+                      ? "text-[#D4AF37] font-black tracking-[0.13em] drop-shadow-[0_0_6px_rgba(212,175,55,0.6)]" 
+                      : "text-white/80 hover:text-[#D4AF37]"
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  {isActive && <span className="w-1.5 h-1.5 rounded-full bg-[#D4AF37] shadow-[0_0_6px_#D4AF37]" />}
+                </a>
+              );
+            })}
+
+            <div className="pt-4 border-t border-white/5 space-y-4">
+              <button 
+                onClick={() => {
+                  setBookingModalOpen(true);
+                  setIsMobileMenuOpen(false);
+                }}
+                className="w-full text-center py-4 bg-[#D4AF37] text-black text-xs uppercase tracking-widest font-bold"
+              >
+                Book Your Free Trial
+              </button>
+              <button 
+                onClick={() => {
+                  setCursorDisabled(!cursorDisabled);
+                }}
+                className="w-full text-center py-2.5 border border-white/10 text-white/50 text-[10px] uppercase tracking-widest"
+              >
+                Toggle custom cursor
+              </button>
+            </div>
+          </div>
+        )}
+      </header>
+
+      <main className="flex flex-col">
+
+      {/* ==========================================
+          HERO SECTION (Full screen, Cinematic)
+          ========================================== */}
+      <section className="relative h-screen w-full bg-[#050505] overflow-hidden flex items-center justify-center">
+        
+        {/* Background Visual Wrapper */}
+        <div className="absolute inset-0 z-0 opacity-45">
+          {heroMode === "video" ? (
+            <div className="w-full h-full relative">
+              <iframe 
+                src="https://www.youtube.com/embed/zS977E_D2Y0?autoplay=1&mute=1&controls=0&loop=1&playlist=zS977E_D2Y0&showinfo=0&rel=0&modestbranding=1&iv_load_policy=3" 
+                title="Cinematic Workout Video Loop"
+                className="absolute w-[180%] h-[180%] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none mix-blend-lighten object-cover"
+                allow="autoplay; encrypted-media; gyroscope;"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-[#050505]/80 to-[#050505]" />
+            </div>
+          ) : (
+            <div className="w-full h-full relative overflow-hidden">
+              <img 
+                src="https://images.unsplash.com/photo-1540497077202-7c8a3999166f?q=80&w=1600" 
+                alt="FORM Premium Gym Interior" 
+                className="w-full h-full object-cover scale-105"
+                style={{ filter: "brightness(0.4) contrast(1.15)" }}
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-transparent to-[#050505]/70" />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#050505] via-transparent to-[#050505]" />
+            </div>
+          )}
+        </div>
+
+        {/* Cinematic ambient background glow */}
+        <div className="absolute top-[25%] left-[20%] w-[450px] h-[450px] bg-[#D4AF37]/5 blur-[130px] rounded-full pointer-events-none" />
+        <div className="absolute bottom-[20%] right-[15%] w-[400px] h-[400px] bg-white/2 blur-[100px] rounded-full pointer-events-none" />
+
+        {/* Hero Centered Container with subtle standard entry fade */}
+        <div className="relative z-10 max-w-4xl w-full mx-auto px-6 md:px-12 flex flex-col items-center text-center justify-center">
+          
+          <div className="space-y-6 flex flex-col items-center justify-center text-center w-full">
+            
+            <div className="space-y-4 w-full flex flex-col items-center">
+              {/* Luxury Subtitle */}
+              <div className="flex items-center justify-center gap-3">
+                <span className="h-[1px] w-8 bg-[#D4AF37]/50" />
+                <span className="text-xs md:text-sm uppercase tracking-[0.5em] text-[#D4AF37] font-semibold text-center">
+                  SECTOR 2, HSR LAYOUT, BENGALURU
+                </span>
+                <span className="h-[1px] w-8 bg-[#D4AF37]/50" />
+              </div>
+
+              {/* Main Branding Display Header */}
+              <div className="relative inline-block py-2 px-8 select-none">
+                <h1 className="text-6xl sm:text-8xl md:text-[110px] font-display font-black tracking-tight text-white shine-gold-text select-none uppercase leading-none filter drop-shadow-[0_0_35px_rgba(212,175,55,0.2)]">
+                  FORM
+                </h1>
+              </div>
+
+              {/* Iconic Tagline / Performance Standard */}
+              <p className="text-xl sm:text-3xl font-serif tracking-[0.25em] text-[#D4AF37] font-semibold uppercase text-center">
+                The Performance Standard
+              </p>
+            </div>
+
+            {/* Description */}
+            <p className="max-w-2xl text-sm md:text-base text-white/60 leading-relaxed font-light text-center">
+              Where strength, discipline, and world-class coaching come together to create extraordinary transformations.
+            </p>
+
+            {/* Action controls or HSR local details */}
+            <div className="flex flex-col sm:flex-row items-center gap-5 w-full justify-center pt-2">
+              
+              {/* Book your free trial CTA */}
+              <button 
+                onClick={() => setBookingModalOpen(true)}
+                className="w-full sm:w-auto px-8 py-4 bg-[#D4AF37] text-black text-xs uppercase font-bold tracking-[0.2em] hover:bg-white hover:text-black transition-all text-center rounded shadow-[0_0_25px_rgba(212,175,55,0.25)] hover:shadow-white/20 duration-300"
+              >
+                Book Your Free Trial
+              </button>
+
+              {/* Secondary CTA: Explore FORM */}
+              <a 
+                href="#why-choose"
+                className="w-full sm:w-auto px-8 py-4 border border-white/20 hover:border-[#D4AF37]/40 text-xs uppercase font-bold tracking-[0.2em] text-white hover:bg-white/5 transition-all text-center rounded duration-300"
+              >
+                Explore FORM
+              </a>
+            </div>
+
+            {/* Bottom bar with local time and mode toggles */}
+            <div className="flex flex-col sm:flex-row items-center gap-6 justify-center pt-4 border-t border-white/5 w-full max-w-xl">
+              {/* Clock info */}
+              <div className="flex items-center gap-2 text-[10px] font-mono uppercase text-white/50">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#D4AF37] animate-pulse" />
+                <span>Club Time: <span className="text-[#D4AF37] font-bold">{localTime || "06:00:00 AM"}</span></span>
+              </div>
+
+              {/* Media toggle button */}
+              <button
+                onClick={() => {
+                  setHeroMode(heroMode === "video" ? "photo" : "video");
+                  showToast(`Switched Hero Mode to: ${heroMode === "video" ? "Photography HD" : "Cinematic Video"}`);
+                }}
+                className="text-[10px] uppercase tracking-widest text-white/40 hover:text-[#D4AF37] transition-colors flex items-center gap-1.5"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-white/20" />
+                Switch background: <span className="text-white underline font-semibold">{heroMode === "video" ? "Photography" : "Cinematic Video"}</span>
+              </button>
+            </div>
+
+          </div>
+
+        </div>
+
+        {/* Animated scroll down indicator */}
+        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 text-white/30 text-[9px] uppercase tracking-[0.4em] pointer-events-none">
+          <span>Explore Philosophy</span>
+          <div className="w-5 h-8 border border-white/20 rounded-full p-1 relative flex justify-center">
+            <div className="w-1.5 h-2 bg-[#D4AF37] rounded-full animate-bounce absolute top-1" />
+          </div>
+        </div>
+
+      </section>
+
+      {/* ==========================================
+          WHY CHOOSE FORM (Bento Grid of Cards)
+          ========================================== */}
+      <section id="why-choose" className="py-24 md:py-32 bg-[#0A0A0A] border-t border-b border-white/5 relative">
+        
+        {/* Glow accents */}
+        <div className="absolute top-[10%] right-[10%] w-[350px] h-[350px] bg-[#D4AF37]/2 blur-[100px] rounded-full pointer-events-none" />
+
+        <ScrollReveal>
+          <div className="max-w-7xl mx-auto px-6 md:px-12 space-y-16">
+            
+            {/* Section Header */}
+            <div className="max-w-3xl space-y-4">
+              <span className="text-[10px] font-mono uppercase tracking-[0.4em] text-[#D4AF37]">
+                OUR BLUEPRINT
+              </span>
+              <h2 className="text-3xl md:text-5xl font-display font-black text-white tracking-tight leading-none">
+                WHY CHOOSE FORM
+              </h2>
+              <p className="text-white/60 leading-relaxed font-light text-sm">
+                We design physical progression through deep attention to detail. Every pillar of our training space works synergistically to fast-track your conditioning.
+              </p>
+            </div>
+
+            {/* Bento-style Cards Grid with Scroll Reveal Stagger */}
+            <StaggerContainer>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                {WHY_FORM.map((item, index) => {
+                  const IconComp = item.icon;
+                  return (
+                    <StaggerItem key={index}>
+                      <TiltCard>
+                        <div className="space-y-6">
+                          <div className="flex justify-between items-start">
+                            <div className="p-3 bg-zinc-900/60 rounded border border-white/5 group-hover:border-[#D4AF37]/25 transition-all text-[#D4AF37]">
+                              <IconComp size={20} />
+                            </div>
+                            <span className="text-[9px] font-mono text-white/30 uppercase tracking-widest">{item.tag}</span>
+                          </div>
+                          <div className="space-y-2">
+                            <h3 className="text-lg font-bold text-white group-hover:text-[#D4AF37] transition-colors">{item.title}</h3>
+                            <p className="text-xs text-white/50 leading-relaxed font-light">{item.desc}</p>
+                          </div>
+                        </div>
+                        <div className="pt-6 flex items-center gap-2 text-[10px] font-mono text-white/35 group-hover:text-white transition-all uppercase tracking-widest">
+                          <span>ELITE STANDARD</span>
+                          <span className="h-[1px] w-4 bg-white/20 group-hover:bg-[#D4AF37]" />
+                        </div>
+                      </TiltCard>
+                    </StaggerItem>
+                  );
+                })}
+              </div>
+            </StaggerContainer>
+
+          </div>
+        </ScrollReveal>
+      </section>
+
+      {/* ==========================================
+          ABOUT FORM SECTION (Luxury layouts)
+          ========================================== */}
+      <section id="about" className="py-24 md:py-32 bg-[#0A0A0A] border-t border-b border-white/5 relative">
+        <ScrollReveal>
+          <div className="max-w-7xl mx-auto px-6 md:px-12 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+            
+            {/* Overlapping Visual Grid (Sophisticated & Complex) */}
+            <div className="relative space-y-4">
+              
+              <div className="absolute -left-10 top-20 opacity-[0.02] text-[180px] font-black pointer-events-none select-none font-display">
+                HSR
+              </div>
+
+              <div className="grid grid-cols-12 gap-4">
+                {/* Primary large image */}
+                <div className="col-span-8 overflow-hidden rounded-lg border border-white/5 aspect-4/3 group">
+                  <img 
+                    src="https://images.unsplash.com/photo-1540497077202-7c8a3999166f?q=80&w=800" 
+                    alt="Premium Equipment Setup" 
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                </div>
+                {/* Overlapping offset block */}
+                <div className="col-span-4 flex items-end">
+                  <div className="glass-panel-gold p-4 rounded-lg space-y-2 border-l-2 border-[#D4AF37] w-full">
+                    <span className="text-[10px] font-mono tracking-widest text-[#D4AF37] uppercase">THE HUB</span>
+                    <p className="text-[11px] font-light text-white/80">Premium sanctuary designed exclusively for South Bengaluru.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-12 gap-4">
+                {/* Secondary offsetting image */}
+                <div className="col-span-4 overflow-hidden rounded-lg border border-white/5 aspect-square bg-[#050505] p-3 flex flex-col justify-between">
+                  <div className="text-[#D4AF37] font-semibold text-[10px] uppercase tracking-widest">
+                    FORM HSR
+                  </div>
+                  <div className="text-2xl font-black font-display text-white">
+                    24/7
+                  </div>
+                  <p className="text-[9px] text-white/40 uppercase tracking-wider">Premium Security & Access</p>
+                </div>
+
+                {/* Elite Physical 1:1 Coaching (1:1 Aspect Ratio) */}
+                <div className="col-span-4 overflow-hidden rounded-lg border border-white/5 aspect-square group relative">
+                  <img 
+                    src="https://images.unsplash.com/photo-1605296867304-46d5465a25f1?q=80&w=800" 
+                    alt="Elite Personal Coaching Session" 
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-black/40 flex items-end p-3">
+                    <span className="text-[9px] font-mono uppercase bg-black/75 px-2 py-0.5 rounded text-[#D4AF37] border border-[#D4AF37]/20">Physical 1:1 Coaching</span>
+                  </div>
+                </div>
+
+                {/* Zoom Virtual 1:1 Coaching Session (1:1 Aspect Ratio) */}
+                <div className="col-span-4 overflow-hidden rounded-lg border border-[#D4AF37]/30 aspect-square group relative shadow-[0_0_15px_rgba(212,175,55,0.15)]">
+                  <img 
+                    src="https://images.unsplash.com/photo-1588196749597-9ff075ee6b5b?q=80&w=800" 
+                    alt="1:1 Zoom Virtual Coaching Meeting" 
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    referrerPolicy="no-referrer"
+                  />
+                  <div className="absolute inset-0 bg-black/40 flex items-end p-3 justify-between">
+                    <span className="text-[9px] font-mono uppercase bg-black/75 px-2 py-0.5 rounded text-white border border-white/10">Virtual Zoom 1:1</span>
+                    <span className="text-[9px] font-mono text-[#D4AF37] animate-pulse flex items-center gap-1 bg-black/75 px-1.5 py-0.5 rounded">
+                      <span className="w-1 h-1 rounded-full bg-[#D4AF37]" /> ONLINE
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            {/* About Copy Column */}
+            <div className="space-y-8 lg:pl-6">
+              <div className="space-y-3">
+                <span className="text-[11px] uppercase tracking-[0.4em] text-[#D4AF37] font-semibold">
+                  AN EXCLUSIVE SANCTUARY
+                </span>
+                <h2 className="text-4xl md:text-5xl font-display font-black tracking-tight leading-none text-white">
+                  EXCELLENCE IS NOT<br />
+                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-white/55 to-white/25">A COMPROMISE.</span>
+                </h2>
+              </div>
+
+              <p className="text-white/60 leading-relaxed font-light text-sm md:text-base">
+                Founded in HSR Layout, Bengaluru, FORM has quickly redefined what it means to train. We believe physical conditioning is a mental discipline. We don't host crowded classes or commercial noise—we curatate an elite space tailored for highly dedicated people.
+              </p>
+
+              {/* Split Feature Bullet List */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-white/5">
+                <div className="space-y-2">
+                  <h4 className="font-mono text-xs text-[#D4AF37] uppercase tracking-widest">LUXURY INTERIORS</h4>
+                  <p className="text-[11px] text-white/50 leading-relaxed">Pristine climate-controlled training space, private locker bays, and premium aromatherapy mist showers.</p>
+                </div>
+                <div className="space-y-2">
+                  <h4 className="font-mono text-xs text-[#D4AF37] uppercase tracking-widest">WORLD-CLASS PLATFORMS</h4>
+                  <p className="text-[11px] text-white/50 leading-relaxed">Olympic performance gear certified for competitive athletes, fully calibrated weights, and precise safety specs.</p>
+                </div>
+                <div className="space-y-2">
+                  <h4 className="font-mono text-xs text-[#D4AF37] uppercase tracking-widest">RESULTS-DRIVEN DNA</h4>
+                  <p className="text-[11px] text-white/50 leading-relaxed">Every workout protocol and meal metric is logged under elite supervision to secure continuous physical progression.</p>
+                </div>
+                <div className="space-y-2">
+                  <h4 className="font-mono text-xs text-[#D4AF37] uppercase tracking-widest">LIMITLESS COFFEE BAR</h4>
+                  <p className="text-[11px] text-white/50 leading-relaxed">Complimentary single-origin espresso shot service, mineral hydration, and premium nutrition supplements bar.</p>
+                </div>
+              </div>
+
+              <div className="pt-6">
+                <button 
+                  onClick={() => setBookingModalOpen(true)}
+                  className="group inline-flex items-center gap-3 text-[#D4AF37] hover:text-white font-mono text-xs uppercase tracking-widest transition-all duration-300"
+                >
+                  <span>Discover our entry application</span>
+                  <ArrowRight size={14} className="group-hover:translate-x-1.5 transition-transform" />
+                </button>
+              </div>
+
+            </div>
+
+          </div>
+        </ScrollReveal>
+      </section>
+
+      {/* ==========================================
+          EQUIPMENT SHOWCASE
+          ========================================== */}
+      <section id="equipment" className="py-24 md:py-32 bg-[#050505] relative">
+        <ScrollReveal>
+          <div className="max-w-7xl mx-auto px-6 md:px-12 space-y-16">
+          
+          {/* Section Header */}
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+            <div className="max-w-2xl space-y-4">
+              <span className="text-[10px] uppercase tracking-[0.4em] text-[#D4AF37]">
+                THE HARDWARE
+              </span>
+              <h2 className="text-3xl md:text-5xl font-display font-black text-white tracking-tight leading-none">
+                EQUIPMENT ZONE SHOWCASE
+              </h2>
+              <p className="text-white/50 leading-relaxed font-light text-sm">
+                No compromise on biomechanics. We import premium performance machinery designed to minimize joint stress while maximizing metabolic overload.
+              </p>
+            </div>
+
+            {/* Zone Selector Tabs (Scrollable on mobile) */}
+            <div className="flex overflow-x-auto pb-2 lg:pb-0 gap-2 scrollbar-none border-b border-white/5 lg:border-none">
+              {EQUIPMENT_ZONES.map((zone) => (
+                <button
+                  key={zone.id}
+                  onClick={() => {
+                    setActiveZone(zone.id);
+                    showToast(`Viewing Zone: ${zone.title}`);
+                  }}
+                  className={`px-5 py-2.5 text-[10px] uppercase tracking-widest font-mono font-bold transition-all shrink-0 rounded ${
+                    activeZone === zone.id 
+                      ? "bg-[#D4AF37] text-black shadow-lg shadow-[#D4AF37]/10" 
+                      : "bg-zinc-900/60 text-white/60 hover:text-white hover:bg-zinc-900"
+                  }`}
+                >
+                  {zone.title}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Dynamic Content Layout */}
+          {EQUIPMENT_ZONES.map((zone) => {
+            if (zone.id !== activeZone) return null;
+            return (
+              <div key={zone.id} className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-[#0A0A0A] p-6 md:p-10 border border-white/5 rounded-lg">
+                
+                {/* Specs Column (5 columns) */}
+                <div className="lg:col-span-5 space-y-8">
+                  <div className="space-y-2">
+                    <span className="text-[10px] font-mono tracking-widest text-[#D4AF37] uppercase">
+                      {zone.subtitle}
+                    </span>
+                    <h3 className="text-2xl md:text-3xl font-display font-bold text-white">
+                      {zone.title}
+                    </h3>
+                  </div>
+
+                  <p className="text-white/60 leading-relaxed font-light text-sm">
+                    {zone.desc}
+                  </p>
+
+                  <div className="space-y-4 pt-4 border-t border-white/5">
+                    <h5 className="text-[10px] font-mono uppercase tracking-widest text-white/40">Zone Highlights</h5>
+                    <div className="flex flex-col gap-2">
+                      {zone.tags.map((tag, i) => (
+                        <div key={i} className="flex items-center gap-2 text-xs text-white/80 font-mono">
+                          <Check size={14} className="text-[#D4AF37]" />
+                          <span>{tag}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="pt-4">
+                    <button 
+                      onClick={() => setBookingModalOpen(true)}
+                      className="px-6 py-3 bg-[#D4AF37] text-black text-[10px] uppercase font-bold tracking-widest hover:bg-white transition-colors"
+                    >
+                      Schedule Personal Tour
+                    </button>
+                  </div>
+                </div>
+
+                {/* Imagery Column (7 columns) */}
+                <div className="lg:col-span-7 relative group overflow-hidden rounded-lg border border-white/5 aspect-video flex items-center justify-center">
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent z-10 pointer-events-none" />
+                  
+                  {zone.id === "strength" ? (
+                    <>
+                      <img 
+                        src={STRENGTH_IMAGES[strengthImageIndex]} 
+                        alt={`${zone.title} view ${strengthImageIndex + 1}`} 
+                        className="w-full h-full object-cover transition-all duration-700 ease-in-out scale-100 group-hover:scale-102"
+                      />
+                      
+                      {/* Left / Right Arrow buttons for luxury control */}
+                      <button 
+                        type="button"
+                        onClick={() => {
+                          setStrengthImageIndex((prev) => (prev === 0 ? STRENGTH_IMAGES.length - 1 : prev - 1));
+                          showToast(`Viewing Strength Machine ${strengthImageIndex === 0 ? STRENGTH_IMAGES.length : strengthImageIndex} of ${STRENGTH_IMAGES.length}`);
+                        }}
+                        className="absolute left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/80 hover:bg-[#D4AF37] border border-white/10 text-white hover:text-black flex items-center justify-center transition-all duration-300 shadow-xl"
+                        title="Previous Strength Machine"
+                      >
+                        ←
+                      </button>
+                      <button 
+                        type="button"
+                        onClick={() => {
+                          setStrengthImageIndex((prev) => (prev === STRENGTH_IMAGES.length - 1 ? 0 : prev + 1));
+                          showToast(`Viewing Strength Machine ${strengthImageIndex === STRENGTH_IMAGES.length - 1 ? 1 : strengthImageIndex + 2} of ${STRENGTH_IMAGES.length}`);
+                        }}
+                        className="absolute right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/80 hover:bg-[#D4AF37] border border-white/10 text-white hover:text-black flex items-center justify-center transition-all duration-300 shadow-xl"
+                        title="Next Strength Machine"
+                      >
+                        →
+                      </button>
+
+                      {/* Image dots indicator */}
+                      <div className="absolute bottom-16 right-6 z-20 flex gap-2">
+                        {STRENGTH_IMAGES.map((_, dotIdx) => (
+                          <button
+                            key={dotIdx}
+                            onClick={() => setStrengthImageIndex(dotIdx)}
+                            className={`w-2 h-2 rounded-full border transition-all ${
+                              strengthImageIndex === dotIdx 
+                                ? "bg-[#D4AF37] border-[#D4AF37] w-5" 
+                                : "bg-black/50 border-white/30"
+                            }`}
+                          />
+                        ))}
+                      </div>
+                    </>
+                  ) : (
+                    <img 
+                      src={zone.image} 
+                      alt={zone.title} 
+                      className="w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-103"
+                    />
+                  )}
+
+                  <div className="absolute bottom-6 left-6 z-20">
+                    <span className="text-[10px] font-mono bg-black/60 backdrop-blur px-3 py-1 rounded text-white/80 border border-white/10 uppercase tracking-widest">
+                      {zone.id === "strength" ? "BIOMECHANICAL PERFORMANCE SELECT" : "TECHNOGYM CERTIFIED FACILITY"}
+                    </span>
+                  </div>
+                </div>
+
+              </div>
+            );
+          })}
+
+          </div>
+        </ScrollReveal>
+      </section>
+
+      {/* ==========================================
+          MEMBERSHIP PLANS (Pricing with dynamic annual toggles)
+          ========================================== */}
+      <section id="pricing" className="py-24 md:py-32 bg-[#050505] relative">
+        
+        {/* Decorative lighting */}
+        <div className="absolute top-[30%] left-[10%] w-[400px] h-[400px] bg-[#D4AF37]/2 blur-[120px] rounded-full pointer-events-none" />
+
+        <ScrollReveal>
+          <div className="max-w-7xl mx-auto px-6 md:px-12 space-y-16">
+          
+          {/* Section Header */}
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
+            <div className="max-w-2xl space-y-4">
+              <span className="text-[10px] uppercase tracking-[0.4em] text-[#D4AF37] font-semibold">
+                INVEST IN PROGRESS
+              </span>
+              <h2 className="text-3xl md:text-5xl font-display font-black text-white tracking-tight leading-none">
+                MEMBERSHIP PLANS
+              </h2>
+              <p className="text-white/50 font-light text-sm">
+                Unlock unrestricted access to high-end muscle-building equipment and customized macro-tracking support.
+              </p>
+            </div>
+
+            {/* Monthly vs Annual Toggle */}
+            <div className="bg-zinc-900/60 p-1.5 rounded-lg border border-white/5 flex items-center shrink-0 self-start md:self-auto">
+              <button
+                onClick={() => {
+                  setBillingPeriod("monthly");
+                  showToast("Switched billing view to Monthly");
+                }}
+                className={`px-5 py-2 text-[10px] font-mono uppercase tracking-widest font-bold transition-all rounded ${
+                  billingPeriod === "monthly" 
+                    ? "bg-[#D4AF37] text-black" 
+                    : "text-white/60 hover:text-white"
+                }`}
+              >
+                Monthly
+              </button>
+              <button
+                onClick={() => {
+                  setBillingPeriod("yearly");
+                  showToast("Switched billing view to Annual (Save 20%)");
+                }}
+                className={`px-5 py-2 text-[10px] font-mono uppercase tracking-widest font-bold transition-all rounded flex items-center gap-1.5 ${
+                  billingPeriod === "yearly" 
+                    ? "bg-[#D4AF37] text-black" 
+                    : "text-white/60 hover:text-white"
+                }`}
+              >
+                Yearly
+                <span className="bg-emerald-500/10 text-emerald-400 px-1.5 py-0.5 rounded text-[8px] font-sans font-bold">
+                  SAVE 20%
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {/* Pricing Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 xl:gap-8">
+            {MEMBERSHIPS.map((plan, index) => (
+              <div 
+                key={index}
+                className={`p-7 xl:p-9 rounded-xl relative flex flex-col justify-between hover-pop-luxury ${
+                  plan.recommended 
+                    ? "glass-panel-gold border-2 border-[#D4AF37] shadow-2xl shadow-[#D4AF37]/10 scale-102 lg:-translate-y-2 z-10" 
+                    : "bg-[#0A0A0A] border border-white/5"
+                }`}
+              >
+                {/* Premium tag */}
+                {plan.recommended && (
+                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-[#D4AF37] text-black font-mono text-[9px] font-bold uppercase tracking-[0.25em] px-4 py-1.5 rounded-full shadow-lg">
+                    RECOMMENDED PLAN
+                  </div>
+                )}
+
+                <div className="space-y-6">
+                  
+                  {/* Urgent Slot Warning */}
+                  <div className="flex justify-between items-center bg-red-500/10 border border-red-500/30 rounded px-3 py-1.5">
+                    <span className="text-[9px] font-mono font-black text-red-400 uppercase tracking-widest animate-pulse">
+                      ONLY {plan.slotsLeft} {plan.slotsLeft === 1 ? "SLOT" : "SLOTS"} REMAINING
+                    </span>
+                    <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-ping" />
+                  </div>
+
+                  {/* Tier Names */}
+                  <div className="space-y-2">
+                    <h3 className="text-xl font-serif font-bold text-white leading-tight">{plan.name}</h3>
+                    <p className="text-xs text-white/50 leading-relaxed font-light min-h-[50px]">{plan.description}</p>
+                  </div>
+
+                  {/* Price Block */}
+                  <div className="border-b border-white/5 pb-4">
+                    <span className="text-[10px] font-mono text-white/40 align-super tracking-widest mr-1">INR</span>
+                    <span className="text-4xl font-display font-black text-white leading-none">
+                      {getCalculatedPrice(plan.price).toLocaleString('en-IN')}
+                    </span>
+                    <span className="text-xs text-white/40 tracking-widest ml-1 uppercase font-mono">
+                      / {billingPeriod === "yearly" ? "mo" : "mo"}
+                    </span>
+                    {billingPeriod === "yearly" && (
+                      <div className="text-[9px] text-emerald-400 font-mono mt-1 uppercase tracking-wider">
+                        Billed annually (Save INR {(plan.price * 12 * 0.2).toLocaleString('en-IN')})
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Features List */}
+                  <div className="space-y-3">
+                    <h5 className="text-[10px] font-mono uppercase tracking-widest text-white/30">Plan Features</h5>
+                    <div className="space-y-2.5">
+                      {plan.features.map((feat, i) => (
+                        <div key={i} className="flex items-start gap-2.5">
+                          <Check size={13} className="text-[#D4AF37] mt-0.5 shrink-0" />
+                          <span className="text-[11px] text-white/80 leading-snug font-light">{feat}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                </div>
+
+                {/* Call to Action */}
+                <div className="pt-8">
+                  <button
+                    onClick={() => {
+                      setBookingDetails({
+                        ...bookingDetails,
+                        notes: `Interested in the ${plan.name} plan (${billingPeriod === "yearly" ? "Annual" : "Monthly"} billing).`
+                      });
+                      setBookingModalOpen(true);
+                    }}
+                    className={`w-full py-3.5 text-[10px] font-bold uppercase tracking-widest transition-all ${
+                      plan.recommended 
+                        ? "bg-[#D4AF37] text-black hover:bg-white" 
+                        : "bg-zinc-900 hover:bg-zinc-800 text-white"
+                    }`}
+                  >
+                    {plan.cta}
+                  </button>
+                </div>
+
+              </div>
+            ))}
+          </div>
+
+          <p className="text-center text-[11px] text-white/30 font-mono uppercase tracking-wider mb-12">
+            * All membership entries require safety screening approval. No enrollment processing fees apply.
+          </p>
+
+          {/* ==========================================
+              SECURE ASSESSMENT SLOT BOOKING FORM
+              ========================================== */}
+          <div className="mt-16 max-w-3xl mx-auto relative z-10">
+            <div className="glass-panel p-6 sm:p-10 rounded-xl border border-[#D4AF37]/30 relative overflow-hidden shadow-2xl bg-[#0A0A0A]/90 backdrop-blur-md">
+              {/* Golden glow gradient effect on card corner */}
+              <div className="absolute -top-10 -right-10 w-48 h-48 bg-[#D4AF37]/5 blur-3xl rounded-full pointer-events-none" />
+              
+              <div className="space-y-3 mb-8 text-center">
+                <div className="flex items-center justify-center gap-2">
+                  <span className="bg-[#D4AF37]/10 text-[#D4AF37] px-3 py-1 rounded text-[9px] font-mono uppercase tracking-widest font-black">
+                    LIMITED ACCESS RESV
+                  </span>
+                  <span className="text-[10px] font-mono text-white/30 uppercase tracking-widest">
+                    HSR SEC 2
+                  </span>
+                </div>
+                <h3 className="text-2xl md:text-3xl font-serif font-black text-white flex items-center justify-center gap-2">
+                  <Calendar className="text-[#D4AF37] shrink-0" size={22} />
+                  <span>Secure Private Assessment</span>
+                </h3>
+                <p className="text-xs text-white/50 leading-relaxed max-w-xl mx-auto">
+                  Join South Bengaluru's ultimate training space. Complete your profile and Coach Sudarshan Jadhav will confirm your slot inside 2 hours.
+                </p>
+              </div>
+
+              <form onSubmit={handleBookingSubmit} className="space-y-5 text-left">
+                
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label className="text-[9px] uppercase tracking-widest text-white/40 font-semibold block">Your Name</label>
+                    <input 
+                      type="text" 
+                      required
+                      placeholder="e.g. Sudarshan Jadhav"
+                      value={bookingDetails.name}
+                      onChange={(e) => setBookingDetails({...bookingDetails, name: e.target.value})}
+                      className="w-full bg-[#050505] border border-white/10 px-4 py-3.5 text-xs text-white focus:outline-none focus:border-[#D4AF37] transition-all rounded"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-[9px] uppercase tracking-widest text-white/40 font-semibold block">WhatsApp Number</label>
+                    <input 
+                      type="tel" 
+                      required
+                      placeholder="e.g. +91 98860 00000"
+                      value={bookingDetails.phone}
+                      onChange={(e) => setBookingDetails({...bookingDetails, phone: e.target.value})}
+                      className="w-full bg-[#050505] border border-white/10 px-4 py-3.5 text-xs text-white focus:outline-none focus:border-[#D4AF37] transition-all rounded"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-[9px] uppercase tracking-widest text-white/40 font-semibold block">Email Address (Optional)</label>
+                  <input 
+                    type="email" 
+                    placeholder="e.g. coach@formgym.com"
+                    value={bookingDetails.email}
+                    onChange={(e) => setBookingDetails({...bookingDetails, email: e.target.value})}
+                    className="w-full bg-[#050505] border border-white/10 px-4 py-3.5 text-xs text-white focus:outline-none focus:border-[#D4AF37] transition-all rounded"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label className="text-[9px] uppercase tracking-widest text-white/40 font-semibold block">Primary Goal</label>
+                    <select 
+                      value={bookingDetails.goal}
+                      onChange={(e) => setBookingDetails({...bookingDetails, goal: e.target.value})}
+                      className="w-full bg-[#050505] border border-white/10 px-3 py-3.5 text-[11px] text-white focus:outline-none focus:border-[#D4AF37] transition-all rounded"
+                    >
+                      <option>Strength & Muscle Building</option>
+                      <option>Fat Loss & Metabolic Coaching</option>
+                      <option>Elite Athletic Performance</option>
+                      <option>Postural Correction & Rehab</option>
+                    </select>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-[9px] uppercase tracking-widest text-white/40 font-semibold block">Preferred Timing</label>
+                    <select 
+                      value={bookingDetails.timing}
+                      onChange={(e) => setBookingDetails({...bookingDetails, timing: e.target.value})}
+                      className="w-full bg-[#050505] border border-white/10 px-3 py-3.5 text-[11px] text-white focus:outline-none focus:border-[#D4AF37] transition-all rounded"
+                    >
+                      <option>Morning (6 AM - 10 AM)</option>
+                      <option>Midday (10 AM - 3 PM)</option>
+                      <option>Evening (3 PM - 7 PM)</option>
+                      <option>Night (7 PM - 10 PM)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <button 
+                  type="submit"
+                  className="w-full py-4 mt-4 bg-[#D4AF37] hover:bg-white text-black font-bold text-xs uppercase tracking-widest transition-all shadow-xl shadow-[#D4AF37]/5 rounded"
+                >
+                  SECURE FREE ASSESSMENT SLOT
+                </button>
+
+                <p className="text-[9px] text-center text-white/40 uppercase tracking-widest pt-1 font-mono">
+                  * 16 starter slots & 13 online slots left
+                </p>
+              </form>
+            </div>
+          </div>
+
+          </div>
+        </ScrollReveal>
+      </section>
+
+      {/* ==========================================
+          AESTHETIC GALLERY (Masonry grid)
+          ========================================== */}
+      <section id="gallery" className="py-24 md:py-32 bg-[#0A0A0A] border-t border-b border-white/5 relative">
+        <ScrollReveal>
+          <div className="max-w-7xl mx-auto px-6 md:px-12 space-y-16">
+          
+          {/* Section Header */}
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
+            <div className="max-w-xl space-y-4">
+              <span className="text-[10px] uppercase tracking-[0.4em] text-[#D4AF37] font-semibold">
+                visual aesthetic
+              </span>
+              <h2 className="text-3xl md:text-5xl font-display font-black text-white tracking-tight">
+                THE GALLERY
+              </h2>
+              <p className="text-[10px] text-white/40 font-mono tracking-widest md:hidden flex items-center gap-1.5 animate-pulse pt-1">
+                <span>← SWIPE TO BROWSE GALLERY →</span>
+              </p>
+            </div>
+
+            {/* Gallery Category Filter */}
+            <div className="flex gap-1.5 overflow-x-auto pb-1 self-start md:self-auto scrollbar-none">
+              {["all", "interiors", "equipment", "training"].map((cat) => (
+                <button
+                  key={cat}
+                  onClick={() => setGalleryFilter(cat)}
+                  className={`px-4 py-2 text-[9px] uppercase tracking-widest font-mono rounded transition-all ${
+                    galleryFilter === cat 
+                      ? "bg-white text-black font-bold" 
+                      : "bg-zinc-900/60 text-white/50 hover:text-white"
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Masonry Grid with Hover Zoom and Mobile Swipe-to-Scroll support */}
+          <div className="flex md:grid overflow-x-auto md:overflow-x-visible snap-x snap-mandatory md:snap-none gap-6 md:grid-cols-2 lg:grid-cols-3 pb-6 md:pb-0 scrollbar-none">
+            {filteredGallery.map((photo, index) => (
+              <div 
+                key={index} 
+                className="relative overflow-hidden rounded-lg border border-white/5 group aspect-square select-none cursor-pointer w-[80vw] sm:w-[60vw] md:w-auto shrink-0 snap-center md:shrink"
+                onClick={() => {
+                  showToast(`Enjoying visual: ${photo.title}`);
+                }}
+              >
+                {/* Black Overlay */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-60 z-10 transition-opacity group-hover:opacity-80" />
+                
+                {/* Picture with scroll-triggered parallax */}
+                <ParallaxImage 
+                  src={photo.url} 
+                  alt={photo.title} 
+                  className="transition-transform duration-1000 ease-out group-hover:scale-105"
+                  speed={-0.05}
+                />
+
+                {/* Floating Content */}
+                <div className="absolute bottom-6 left-6 right-6 z-20 flex justify-between items-end transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
+                  <div className="space-y-1">
+                    <span className="text-[8px] font-mono text-[#D4AF37] uppercase tracking-[0.25em]">{photo.cat}</span>
+                    <h4 className="text-sm font-bold text-white tracking-wide">{photo.title}</h4>
+                  </div>
+                  <span className="text-[10px] font-mono text-white/40 uppercase tracking-widest">FORM HSR</span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          </div>
+        </ScrollReveal>
+      </section>
+
+      {/* ==========================================
+          TRANSFORMATION SECTION & SLIDER (Interactive before/after)
+          ========================================== */}
+      <section id="success" className="py-24 md:py-32 bg-[#0A0A0A] border-t border-b border-white/5 relative">
+        <ScrollReveal>
+          <div className="max-w-7xl mx-auto px-6 md:px-12 space-y-16">
+          
+          <div className="text-center space-y-4 max-w-2xl mx-auto">
+            <span className="text-[10px] uppercase tracking-[0.4em] text-[#D4AF37] font-semibold">
+              RESULTS SCIENTIFICALLY PROVEN
+            </span>
+            <h2 className="text-3xl md:text-5xl font-display font-black text-white tracking-tight">
+              SUCCESS STORIES
+            </h2>
+            <p className="text-white/50 font-light text-sm leading-relaxed">
+              Drag the floating handle to reveal the physical output of scientific discipline. Client transformation supervised directly by founder Sudarshan Jadhav.
+            </p>
+          </div>
+
+          {/* Interactive Split-Screen Draggable Slider */}
+          <div className="max-w-4xl mx-auto">
+            
+            <div className="text-center pb-4 text-xs font-mono text-white/30 uppercase tracking-widest flex justify-between items-center px-4">
+              <span>BEFORE PROGRAM</span>
+              <span className="bg-[#D4AF37]/10 text-[#D4AF37] px-2 py-0.5 rounded text-[10px]">DRAG BAR BELOW</span>
+              <span>AFTER 16 WEEKS</span>
+            </div>
+
+            <div 
+              ref={sliderRef}
+              className="relative w-full aspect-16/10 lg:aspect-21/10 rounded-xl overflow-hidden border border-white/10 select-none cursor-ew-resize"
+              onTouchMove={handleTouchMove}
+            >
+              
+              {/* After State (Full Base Image) */}
+              <div className="absolute inset-0 w-full h-full overflow-hidden">
+                <img 
+                  src="https://images.unsplash.com/photo-1517838277536-f5f99be501cd?q=80&w=1200" 
+                  alt="After Transformation" 
+                  className="absolute w-full h-[116%] -top-[8%] left-0 object-cover pointer-events-none"
+                  style={{
+                    transform: `translate3d(0, ${sliderOffsetY}px, 0)`,
+                    willChange: "transform",
+                  }}
+                />
+                <div className="absolute bottom-6 right-6 bg-black/75 px-4 py-2 rounded border border-[#D4AF37]/30 z-20">
+                  <div className="text-xs font-bold text-white">Rahul K. — 16 Weeks</div>
+                  <div className="text-[10px] font-mono text-[#D4AF37] uppercase tracking-widest">-18kg Fat | +4.5kg Muscle</div>
+                </div>
+              </div>
+
+              {/* Before State (Clipped Overlay) */}
+              <div 
+                className="absolute inset-0 w-full h-full overflow-hidden"
+                style={{ width: `${sliderPosition}%` }}
+              >
+                <img 
+                  src="https://images.unsplash.com/photo-1594381898411-846e7d193883?q=80&w=1200" 
+                  alt="Before Transformation" 
+                  className="absolute w-full h-[116%] -top-[8%] left-0 object-cover pointer-events-none"
+                  style={{ 
+                    width: sliderRef.current?.getBoundingClientRect().width,
+                    transform: `translate3d(0, ${sliderOffsetY}px, 0)`,
+                    willChange: "transform",
+                  }}
+                />
+                <div className="absolute bottom-6 left-6 bg-black/70 px-4 py-2 rounded border border-white/5 z-20">
+                  <div className="text-xs font-bold text-white/70">Week 0</div>
+                  <div className="text-[10px] font-mono text-white/40 uppercase tracking-widest">Active lifestyle restart</div>
+                </div>
+              </div>
+
+              {/* Slider Handle Divider Line */}
+              <div 
+                className="absolute top-0 bottom-0 w-[2px] bg-[#D4AF37] z-30 pointer-events-none shadow-[0_0_15px_rgba(212,175,55,0.7)]"
+                style={{ left: `${sliderPosition}%` }}
+              >
+                {/* Central Gold Ring Button */}
+                <div 
+                  className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black border border-[#D4AF37] flex items-center justify-center pointer-events-auto shadow-2xl transition-transform active:scale-95"
+                  onMouseDown={handleMouseDown}
+                >
+                  <div className="flex gap-0.5">
+                    <span className="w-0.5 h-3 bg-white/40 rounded-full" />
+                    <span className="w-0.5 h-3 bg-[#D4AF37] rounded-full" />
+                    <span className="w-0.5 h-3 bg-white/40 rounded-full" />
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            {/* Slider Accessibility / Control Buttons */}
+            <div className="flex justify-center items-center gap-4 pt-6">
+              <button 
+                onClick={() => setSliderPosition(20)}
+                className="px-3 py-1 bg-zinc-900 border border-white/5 text-[10px] uppercase font-mono text-white/50 hover:text-white"
+              >
+                Show After
+              </button>
+              <button 
+                onClick={() => setSliderPosition(50)}
+                className="px-3 py-1 bg-zinc-900 border border-white/5 text-[10px] uppercase font-mono text-white/50 hover:text-white"
+              >
+                Split 50:50
+              </button>
+              <button 
+                onClick={() => setSliderPosition(80)}
+                className="px-3 py-1 bg-zinc-900 border border-white/5 text-[10px] uppercase font-mono text-white/50 hover:text-white"
+              >
+                Show Before
+              </button>
+            </div>
+
+          </div>
+
+          </div>
+        </ScrollReveal>
+      </section>
+
+      {/* ==========================================
+          LUXURY QUOTE TESTIMONIALS
+          ========================================== */}
+      <section className="py-24 md:py-32 bg-[#050505] relative overflow-hidden">
+        
+        {/* Glow */}
+        <div className="absolute top-[50%] left-[50%] -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-[#D4AF37]/3 blur-[140px] rounded-full pointer-events-none" />
+
+        <ScrollReveal>
+          <div className="max-w-5xl mx-auto px-6 text-center space-y-12">
+          
+          <div className="space-y-3">
+            <span className="text-[10px] uppercase tracking-[0.4em] text-[#D4AF37] font-semibold">
+              UNCOMPROMISING TRANSFORMATION
+            </span>
+            <h2 className="text-3xl md:text-5xl font-display font-black text-white tracking-tight leading-none">
+              CLIENT TESTIMONIALS
+            </h2>
+          </div>
+
+          {/* Testimonial Quote Card (Interactive Carousel with Swipe-to-Scroll support) */}
+          <div className="relative">
+            <div 
+              className="glass-panel p-8 md:p-16 rounded-xl border border-white/5 space-y-8 relative select-none cursor-grab active:cursor-grabbing"
+              onTouchStart={handleTestiTouchStart}
+              onTouchMove={handleTestiTouchMove}
+              onTouchEnd={handleTestiTouchEnd}
+            >
+              
+              {/* Premium Quote marks */}
+              <div className="absolute -top-6 left-12 font-serif text-[120px] leading-none text-[#D4AF37]/15 select-none pointer-events-none">
+                “
+              </div>
+
+              {/* Verified Badge */}
+              <div className="flex justify-center items-center gap-1.5 text-[10px] font-mono tracking-widest text-[#D4AF37] uppercase">
+                <div className="flex text-[#D4AF37] gap-0.5">
+                  <Star size={10} fill="#D4AF37" />
+                  <Star size={10} fill="#D4AF37" />
+                  <Star size={10} fill="#D4AF37" />
+                  <Star size={10} fill="#D4AF37" />
+                  <Star size={10} fill="#D4AF37" />
+                </div>
+                <span className="text-white/40">|</span>
+                <span>VERIFIED ALUMNI TRANSFORM</span>
+              </div>
+
+              {/* Quote text */}
+              <p className="text-lg md:text-2xl text-white/90 leading-relaxed font-light italic font-serif">
+                "{TESTIMONIALS[activeTestimonial].quote}"
+              </p>
+
+              {/* Author Info */}
+              <div className="space-y-1 border-t border-white/5 pt-6 max-w-sm mx-auto">
+                <h4 className="text-sm font-bold tracking-widest uppercase text-[#D4AF37]">
+                  {TESTIMONIALS[activeTestimonial].author}
+                </h4>
+                <p className="text-xs text-white/40">{TESTIMONIALS[activeTestimonial].role}</p>
+                <div className="inline-block mt-2 bg-zinc-900 px-3 py-1 text-[9px] font-mono text-emerald-400 rounded-full">
+                  {TESTIMONIALS[activeTestimonial].tag}
+                </div>
+              </div>
+
+            </div>
+
+            {/* Carousel navigation indicators */}
+            <div className="flex justify-center items-center gap-3 pt-8">
+              {TESTIMONIALS.map((_, i) => (
+                <button
+                  key={i}
+                  onClick={() => {
+                    setActiveTestimonial(i);
+                    showToast(`Viewing testimonial ${i+1}`);
+                  }}
+                  className={`w-2.5 h-2.5 rounded-full transition-all ${
+                    activeTestimonial === i 
+                      ? "bg-[#D4AF37] w-8" 
+                      : "bg-white/10 hover:bg-white/20"
+                  }`}
+                  aria-label={`Slide ${i+1}`}
+                />
+              ))}
+            </div>
+          </div>
+
+          </div>
+        </ScrollReveal>
+      </section>
+
+      {/* ==========================================
+          MEET THE FOUNDER & STATS
+          ========================================== */}
+      <section id="founder" className="py-24 md:py-32 bg-[#050505] relative">
+        <ScrollReveal>
+          <div className="max-w-7xl mx-auto px-6 md:px-12 grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
+          
+          {/* Portrait Column (5 columns) */}
+          <div className="lg:col-span-5 relative">
+            <div className="absolute inset-0 bg-gradient-to-tr from-[#D4AF37]/15 to-transparent blur-2xl rounded-lg pointer-events-none" />
+            
+            {/* Elegant luxury framing */}
+            <div className="relative p-3 border border-white/5 bg-zinc-900/40 rounded-xl overflow-hidden group">
+              <img 
+                src="https://images.unsplash.com/photo-1568602471122-7832951cc4c5?q=80&w=800" 
+                alt="Founder Sudarshan Jadhav" 
+                className="w-full aspect-4/5 object-cover rounded-lg filter brightness-90 group-hover:scale-102 transition-transform duration-500"
+              />
+              <div className="absolute inset-x-0 bottom-0 p-8 bg-gradient-to-t from-black via-black/50 to-transparent flex flex-col justify-end">
+                <span className="text-[9px] uppercase tracking-[0.4em] text-[#D4AF37] font-semibold mb-1">FOUNDER & HEAD COACH</span>
+                <h3 className="text-2xl font-serif font-bold text-white">Sudarshan Jadhav</h3>
+                <p className="text-xs text-white/40 uppercase tracking-widest">FORM Bengaluru</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Founder Bio Column (7 columns) */}
+          <div className="lg:col-span-7 space-y-10">
+            <div className="space-y-4">
+              <div className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 bg-[#D4AF37] rounded-full" />
+                <span className="text-[10px] uppercase tracking-[0.3em] font-mono text-[#D4AF37]">THE VISIONARY</span>
+              </div>
+              <h2 className="text-3xl md:text-5xl font-display font-black text-white tracking-tight leading-none">
+                BUILT BY SCIENCE.<br />
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-white/50 to-white/10">TRAINED WITH SOUL.</span>
+              </h2>
+            </div>
+
+            <div className="space-y-6 text-sm text-white/60 leading-relaxed font-light">
+              <p>
+                Sudarshan Jadhav has spent more than seven years helping individuals transform their physical capacities, restore posture alignment, and build unshakeable confidence. His coaching methodology bypasses generic fitness trends, combining clinical biomechanics, exact caloric metrics, and systematic progressive overload to create sustainable, premium changes.
+              </p>
+              <blockquote className="border-l-2 border-[#D4AF37] pl-4 py-1 italic text-white/80 font-serif">
+                "We don't sell gym memberships at FORM. We offer physical architecture. Your body is the only permanent asset you own—it deserves world-class design."
+              </blockquote>
+              <p>
+                Whether you are a seasoned executive looking to restore energy, an athlete seeking peak performance, or a beginner starting a physical transformation, Sudarshan's custom tracking guarantees results.
+              </p>
+            </div>
+
+            {/* Achievements Grid with Animated Counters */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 bg-white/5 p-px">
+              
+              <div className="bg-[#050505] p-6 text-center border border-white/5 hover:border-[#D4AF37]/30 transition-colors">
+                <div className="text-3xl md:text-4xl font-display font-extrabold text-[#D4AF37] mb-1">
+                  {statsCounters.experience}+
+                </div>
+                <div className="text-[9px] uppercase tracking-[0.2em] text-white/40">Years Exp</div>
+              </div>
+
+              <div className="bg-[#050505] p-6 text-center border border-white/5 hover:border-[#D4AF37]/30 transition-colors">
+                <div className="text-3xl md:text-4xl font-display font-extrabold text-white mb-1">
+                  {statsCounters.transformations}+
+                </div>
+                <div className="text-[9px] uppercase tracking-[0.2em] text-white/40">Transforms</div>
+              </div>
+
+              <div className="bg-[#050505] p-6 text-center border border-white/5 hover:border-[#D4AF37]/30 transition-colors">
+                <div className="text-3xl md:text-4xl font-display font-extrabold text-white mb-1">
+                  {statsCounters.sessions}+
+                </div>
+                <div className="text-[9px] uppercase tracking-[0.2em] text-white/40">Sessions Logged</div>
+              </div>
+
+              <div className="bg-[#050505] p-6 text-center border border-white/5 hover:border-[#D4AF37]/30 transition-colors">
+                <div className="text-3xl md:text-4xl font-display font-extrabold text-white mb-1">
+                  {statsCounters.satisfaction}%
+                </div>
+                <div className="text-[9px] uppercase tracking-[0.2em] text-white/40">Client Success</div>
+              </div>
+
+            </div>
+
+            <div className="flex flex-wrap gap-4 pt-4">
+              <button 
+                onClick={triggerWhatsApp}
+                className="px-6 py-3 border border-[#D4AF37]/40 text-[#D4AF37] hover:bg-[#D4AF37] hover:text-black transition-all text-[10px] uppercase font-bold tracking-widest flex items-center gap-2"
+              >
+                <MessageSquare size={14} />
+                WhatsApp Sudarshan
+              </button>
+              <button 
+                onClick={() => setBookingModalOpen(true)}
+                className="px-6 py-3 bg-white text-black hover:bg-[#D4AF37] transition-all text-[10px] uppercase font-bold tracking-widest"
+              >
+                Schedule Assessment
+              </button>
+            </div>
+
+          </div>
+
+          </div>
+        </ScrollReveal>
+      </section>
+
+      {/* ==========================================
+          FAQ SECTION (Beautiful Accordion)
+          ========================================== */}
+      <section id="faq" className="py-24 md:py-32 bg-[#0A0A0A] border-t border-b border-white/5 relative">
+        <ScrollReveal>
+          <div className="max-w-4xl mx-auto px-6 md:px-12 space-y-16">
+          
+          <div className="text-center space-y-4">
+            <span className="text-[10px] uppercase tracking-[0.4em] text-[#D4AF37]">
+              FAQ
+            </span>
+            <h2 className="text-3xl md:text-5xl font-display font-black text-white tracking-tight">
+              FREQUENTLY ASKED QUESTIONS
+            </h2>
+            <p className="text-white/50 text-sm font-light">
+              Everything you need to know about South Bengaluru's ultimate physical preparation destination.
+            </p>
+          </div>
+
+          {/* Accordion List */}
+          <div className="space-y-4">
+            {FAQS.map((item, index) => {
+              const isOpen = activeFaq === index;
+              return (
+                <div 
+                  key={index} 
+                  className="bg-[#050505] rounded-lg border border-white/5 overflow-hidden transition-colors"
+                >
+                  <button
+                    onClick={() => {
+                      setActiveFaq(isOpen ? null : index);
+                      if (!isOpen) {
+                        showToast(`FAQ expanded: ${item.q.slice(0, 30)}...`);
+                      }
+                    }}
+                    className="w-full px-8 py-6 flex justify-between items-center text-left hover:bg-zinc-900/40 transition-colors"
+                  >
+                    <span className="text-sm font-semibold text-white pr-4">{item.q}</span>
+                    <ChevronDown 
+                      size={18} 
+                      className={`text-[#D4AF37] transition-transform duration-300 shrink-0 ${isOpen ? "rotate-180" : "rotate-0"}`} 
+                    />
+                  </button>
+
+                  <div 
+                    className={`transition-all duration-300 ease-in-out ${
+                      isOpen ? "max-h-60 border-t border-white/5 py-6 px-8" : "max-h-0 overflow-hidden"
+                    }`}
+                  >
+                    <p className="text-xs md:text-sm text-white/60 leading-relaxed font-light">
+                      {item.a}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          </div>
+        </ScrollReveal>
+      </section>
+
+      {/* ==========================================
+          CONTACT SECTION (Layout with real dark maps & schedules)
+          ========================================== */}
+      <section id="contact" className="py-24 md:py-32 bg-[#050505] relative">
+        <ScrollReveal>
+          <div className="max-w-7xl mx-auto px-6 md:px-12 grid grid-cols-1 lg:grid-cols-12 gap-16">
+          
+          {/* Details Column (5 columns) */}
+          <div className="lg:col-span-5 space-y-10">
+            
+            <div className="space-y-4">
+              <span className="text-[10px] uppercase tracking-[0.4em] text-[#D4AF37] font-semibold">
+                LOCATE FORM
+              </span>
+              <h2 className="text-3xl md:text-5xl font-display font-black text-white tracking-tight leading-none">
+                HSR LAYOUT
+              </h2>
+            </div>
+
+            <div className="space-y-6 text-sm text-white/60 font-light">
+              <p>
+                Located in Sector 2, HSR Layout, Bengaluru, our luxury club sits in the heart of South Bengaluru’s prime residential belt. Conveniently positioned for peak parking security, valet convenience, and fast arterial road connectivity.
+              </p>
+
+              {/* Dynamic HSR Live Clock (Gives incredible luxury feeling!) */}
+              <div className="glass-panel p-4 rounded-lg border-l-2 border-[#D4AF37] inline-block">
+                <div className="text-[9px] font-mono tracking-widest uppercase text-[#D4AF37]">LIVE CLUB TIME (BENGALURU)</div>
+                <div className="text-lg font-mono font-bold text-white mt-1">{localTime || "05:36:00 AM"}</div>
+                <div className="text-[10px] text-white/40 mt-0.5">Doors are open • Senior Coach Sudarshan is active</div>
+              </div>
+            </div>
+
+            {/* Business Contact Points */}
+            <div className="space-y-4 font-mono text-xs border-t border-white/5 pt-8">
+              
+              <div className="flex items-start gap-4">
+                <MapPin className="text-[#D4AF37] shrink-0 mt-0.5" size={16} />
+                <div className="space-y-1">
+                  <div className="text-[10px] uppercase tracking-widest text-white/40">HEAD CLUB ADDRESS</div>
+                  <button 
+                    onClick={copyAddress}
+                    className="text-white hover:text-[#D4AF37] transition-all text-left font-sans text-xs leading-relaxed"
+                  >
+                    Sector 2, HSR Layout, Bengaluru, Karnataka 560102
+                    <span className="block text-[9px] text-[#D4AF37] underline mt-1 font-mono uppercase tracking-wider">Copy Address</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-4 pt-2">
+                <Clock className="text-[#D4AF37] shrink-0 mt-0.5" size={16} />
+                <div className="space-y-1">
+                  <div className="text-[10px] uppercase tracking-widest text-white/40">CLUB TIMINGS</div>
+                  <p className="font-sans text-xs text-white">Monday — Saturday: 6:00 AM — 10:00 PM</p>
+                  <p className="font-sans text-xs text-white/60">Sunday: Closed for deep biomechanics sanitization</p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-4 pt-2">
+                <Phone className="text-[#D4AF37] shrink-0 mt-0.5" size={16} />
+                <div className="space-y-1">
+                  <div className="text-[10px] uppercase tracking-widest text-white/40">CONCIERGE DIRECT</div>
+                  <button 
+                    onClick={triggerCall}
+                    className="font-sans text-xs text-white hover:text-[#D4AF37] underline transition-all"
+                  >
+                    +91 98860 00000
+                  </button>
+                </div>
+              </div>
+
+            </div>
+
+            {/* Social channels */}
+            <div className="flex gap-4 pt-4">
+              <button 
+                onClick={() => {
+                  showToast("Opening Instagram: @FORM.HSR");
+                  window.open("https://instagram.com", "_blank");
+                }}
+                className="w-10 h-10 rounded bg-zinc-900 border border-white/5 flex items-center justify-center text-white/70 hover:text-[#D4AF37] hover:border-[#D4AF37]/30 transition-all"
+                aria-label="Instagram"
+              >
+                <Instagram size={18} />
+              </button>
+              <button 
+                onClick={() => {
+                  showToast("Opening YouTube: FORM Strength");
+                  window.open("https://youtube.com", "_blank");
+                }}
+                className="w-10 h-10 rounded bg-zinc-900 border border-white/5 flex items-center justify-center text-white/70 hover:text-[#D4AF37] hover:border-[#D4AF37]/30 transition-all"
+                aria-label="YouTube"
+              >
+                <Youtube size={18} />
+              </button>
+            </div>
+
+          </div>
+
+          {/* Interactive Form & Maps Area (7 columns) */}
+          <div className="lg:col-span-7 space-y-8">
+            
+            {/* Real elegant contact submission form */}
+            <div className="glass-panel p-8 rounded-xl border border-white/5">
+              <h3 className="text-xl font-serif font-bold text-white mb-6 flex items-center gap-2">
+                <Calendar className="text-[#D4AF37]" size={18} />
+                <span>Book Free Assessment & Tour</span>
+              </h3>
+
+              <form onSubmit={handleBookingSubmit} className="space-y-5">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  
+                  <div className="space-y-1">
+                    <label className="text-[9px] uppercase tracking-widest text-white/40">Full Name</label>
+                    <input 
+                      type="text" 
+                      placeholder="e.g. Sudarshan Jadhav"
+                      value={bookingDetails.name}
+                      onChange={(e) => setBookingDetails({...bookingDetails, name: e.target.value})}
+                      className="w-full bg-[#050505] border border-white/10 px-4 py-3 text-xs text-white focus:outline-none focus:border-[#D4AF37] transition-all"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-[9px] uppercase tracking-widest text-white/40">WhatsApp Number</label>
+                    <input 
+                      type="tel" 
+                      placeholder="e.g. +91 98860 00000"
+                      value={bookingDetails.phone}
+                      onChange={(e) => setBookingDetails({...bookingDetails, phone: e.target.value})}
+                      className="w-full bg-[#050505] border border-white/10 px-4 py-3 text-xs text-white focus:outline-none focus:border-[#D4AF37] transition-all"
+                    />
+                  </div>
+
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-[9px] uppercase tracking-widest text-white/40">Email Address</label>
+                  <input 
+                    type="email" 
+                    placeholder="e.g. coach@formgym.com"
+                    value={bookingDetails.email}
+                    onChange={(e) => setBookingDetails({...bookingDetails, email: e.target.value})}
+                    className="w-full bg-[#050505] border border-white/10 px-4 py-3 text-xs text-white focus:outline-none focus:border-[#D4AF37] transition-all"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  
+                  <div className="space-y-1">
+                    <label className="text-[9px] uppercase tracking-widest text-white/40">Your Primary Focus</label>
+                    <select 
+                      value={bookingDetails.goal}
+                      onChange={(e) => setBookingDetails({...bookingDetails, goal: e.target.value})}
+                      className="w-full bg-[#050505] border border-white/10 px-4 py-3 text-xs text-white focus:outline-none focus:border-[#D4AF37] transition-all"
+                    >
+                      <option>Strength & Muscle Building</option>
+                      <option>Fat Loss & Metabolic Coaching</option>
+                      <option>Elite Athletic Performance</option>
+                      <option>Postural Correction & Rehab</option>
+                      <option>Not Sure • Senior Consultation</option>
+                    </select>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-[9px] uppercase tracking-widest text-white/40">Preferred Timing</label>
+                    <select 
+                      value={bookingDetails.timing}
+                      onChange={(e) => setBookingDetails({...bookingDetails, timing: e.target.value})}
+                      className="w-full bg-[#050505] border border-white/10 px-4 py-3 text-xs text-white focus:outline-none focus:border-[#D4AF37] transition-all"
+                    >
+                      <option>Morning (6 AM - 10 AM)</option>
+                      <option>Midday (10 AM - 3 PM)</option>
+                      <option>Evening (3 PM - 7 PM)</option>
+                      <option>Night (7 PM - 10 PM)</option>
+                    </select>
+                  </div>
+
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-[9px] uppercase tracking-widest text-white/40">Additional Information</label>
+                  <textarea 
+                    rows={2}
+                    placeholder="Tell us about any injury history or dietary goals (Optional)..."
+                    value={bookingDetails.notes}
+                    onChange={(e) => setBookingDetails({...bookingDetails, notes: e.target.value})}
+                    className="w-full bg-[#050505] border border-white/10 p-4 text-xs text-white focus:outline-none focus:border-[#D4AF37] transition-all resize-none"
+                  />
+                </div>
+
+                <button 
+                  type="submit"
+                  className="w-full py-4 bg-[#D4AF37] hover:bg-white text-black font-bold text-xs uppercase tracking-widest transition-all shadow-xl shadow-[#D4AF37]/5"
+                >
+                  Secure Free Consultation Slot
+                </button>
+
+              </form>
+            </div>
+
+            {/* Styled Dark-Theme Google Maps Embed */}
+            <div className="rounded-xl overflow-hidden border border-white/5 h-[280px] w-full relative">
+              <iframe 
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1m4!2s12.9116!3d77.6388!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bae1491e57c667f%3A0x6cf2cb7d3a0a38f3!2sHSR%20Layout%2C%20Bengaluru%2C%20Karnataka!5e0!3m2!1sen!2sin!4v1625800000000!5m2!1sen!2sin" 
+                className="w-full h-full filter invert-[90%] hue-rotate-[180deg] brightness-[85%] contrast-[105%]"
+                allowFullScreen={false} 
+                loading="lazy" 
+                title="FORM Gym Location Map Sector 2, HSR Layout"
+              />
+              {/* Map Floating Accent overlay */}
+              <div className="absolute bottom-4 left-4 bg-black/90 backdrop-blur px-4 py-2 rounded-lg border border-white/5 text-[10px] uppercase tracking-widest text-white flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span>Sector 2, HSR Layout</span>
+              </div>
+            </div>
+
+          </div>
+
+          </div>
+        </ScrollReveal>
+      </section>
+
+      {/* ==========================================
+          SAVED SUBMISSIONS / LEADS BOARD (Extremely elite interactive addition)
+          ========================================== */}
+      {savedLeads.length > 0 && (
+        <section className="py-12 bg-[#050505] border-t border-white/5 order-12">
+          <div className="max-w-7xl mx-auto px-6 md:px-12 space-y-6">
+            <div className="flex justify-between items-center border-b border-white/5 pb-4">
+              <div className="space-y-1">
+                <h4 className="text-xs font-mono uppercase tracking-widest text-[#D4AF37]">YOUR RESERVED APPLET TICKETS</h4>
+                <p className="text-[11px] text-white/40">These active bookings are stored in your device's secure browser state.</p>
+              </div>
+              <button 
+                onClick={() => {
+                  localStorage.removeItem("form_consultation_leads");
+                  setSavedLeads([]);
+                  showToast("Cleared localized reservation state.");
+                }}
+                className="text-[9px] uppercase font-mono tracking-widest text-rose-400 border border-rose-400/10 hover:border-rose-400 px-3 py-1 rounded"
+              >
+                Clear Reservations
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {savedLeads.map((lead, i) => (
+                <div key={i} className="glass-panel-gold p-6 rounded-lg relative overflow-hidden">
+                  <div className="absolute top-0 right-0 bg-[#D4AF37] text-black text-[9px] font-mono px-3 py-1 uppercase tracking-widest font-black">
+                    {lead.id}
+                  </div>
+                  <div className="space-y-3">
+                    <span className="text-[9px] font-mono text-white/40">{lead.timestamp}</span>
+                    <h5 className="text-sm font-bold text-white font-serif">{lead.name}</h5>
+                    <div className="space-y-1 text-xs text-white/70">
+                      <div><span className="text-white/40">WhatsApp:</span> {lead.phone}</div>
+                      <div><span className="text-white/40">Goal:</span> {lead.goal}</div>
+                      <div><span className="text-white/40">Slot:</span> {lead.timing}</div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ==========================================
+          CONSULTATION TICKET MODAL WINDOW
+          ========================================== */}
+      {bookingModalOpen && (
+        <div className="fixed inset-0 bg-black/90 backdrop-blur-md z-[999] flex items-center justify-center p-6">
+          <div className="bg-[#0A0A0A] border border-white/10 rounded-xl max-w-lg w-full p-8 relative shadow-2xl">
+            
+            {/* Close */}
+            <button 
+              onClick={() => {
+                setBookingModalOpen(false);
+                setBookingSuccess(false);
+              }}
+              className="absolute top-6 right-6 text-white/40 hover:text-white transition-colors"
+            >
+              <X size={20} />
+            </button>
+
+            {!bookingSuccess ? (
+              <div className="space-y-6">
+                <div className="text-center space-y-2">
+                  <span className="bg-[#D4AF37]/10 text-[#D4AF37] px-3 py-1 rounded text-[9px] font-mono uppercase tracking-widest">
+                    FORM ACCESS PANEL
+                  </span>
+                  <h3 className="text-2xl font-serif font-black text-white">Apply for a Consultation Slot</h3>
+                  <p className="text-xs text-white/50 max-w-sm mx-auto">
+                    Complete this brief physical profile request. Coach Sudarshan Jadav will review and respond via WhatsApp inside 2 hours.
+                  </p>
+                </div>
+
+                <form onSubmit={handleBookingSubmit} className="space-y-4">
+                  
+                  <div className="space-y-1">
+                    <label className="text-[9px] uppercase tracking-widest text-white/40">Your Name</label>
+                    <input 
+                      type="text" 
+                      required
+                      placeholder="e.g. Sudarshan Jadhav"
+                      value={bookingDetails.name}
+                      onChange={(e) => setBookingDetails({...bookingDetails, name: e.target.value})}
+                      className="w-full bg-[#050505] border border-white/10 px-4 py-3 text-xs text-white focus:outline-none focus:border-[#D4AF37]"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-[9px] uppercase tracking-widest text-white/40">WhatsApp Number</label>
+                    <input 
+                      type="tel" 
+                      required
+                      placeholder="e.g. +91 98860 00000"
+                      value={bookingDetails.phone}
+                      onChange={(e) => setBookingDetails({...bookingDetails, phone: e.target.value})}
+                      className="w-full bg-[#050505] border border-white/10 px-4 py-3 text-xs text-white focus:outline-none focus:border-[#D4AF37]"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-[9px] uppercase tracking-widest text-white/40">Your Main Metric Goal</label>
+                    <select 
+                      value={bookingDetails.goal}
+                      onChange={(e) => setBookingDetails({...bookingDetails, goal: e.target.value})}
+                      className="w-full bg-[#050505] border border-white/10 px-4 py-3 text-xs text-white focus:outline-none focus:border-[#D4AF37]"
+                    >
+                      <option>Strength & Muscle Building</option>
+                      <option>Fat Loss & Metabolic Coaching</option>
+                      <option>Elite Athletic Performance</option>
+                      <option>Postural Correction & Rehab</option>
+                    </select>
+                  </div>
+
+                  <button 
+                    type="submit"
+                    className="w-full py-4 bg-[#D4AF37] hover:bg-white text-black font-bold text-xs uppercase tracking-widest transition-colors"
+                  >
+                    Submit Entry Request
+                  </button>
+
+                </form>
+              </div>
+            ) : (
+              <div className="text-center space-y-6 py-6">
+                <div className="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mx-auto text-emerald-400">
+                  <Check size={32} />
+                </div>
+
+                <div className="space-y-2">
+                  <h3 className="text-2xl font-serif font-black text-white">Consultation Reserved</h3>
+                  <p className="text-xs text-white/50 max-w-sm mx-auto">
+                    Your physical screening allocation ticket has been registered in our HSR Layout system.
+                  </p>
+                </div>
+
+                {/* Styled Luxury Ticket Block */}
+                <div className="glass-panel-gold p-6 rounded-lg max-w-xs mx-auto space-y-4 text-left border-l-4 border-[#D4AF37] relative">
+                  <div className="text-[9px] font-mono tracking-widest text-[#D4AF37] uppercase">FORM SYSTEM TICKET PASS</div>
+                  
+                  <div className="space-y-2 text-xs">
+                    <div>
+                      <span className="text-white/40 block text-[9px] uppercase font-mono">TICKET ID</span>
+                      <span className="font-mono text-sm font-black text-white">{generatedTicket}</span>
+                    </div>
+                    <div>
+                      <span className="text-white/40 block text-[9px] uppercase font-mono">APPLICANT</span>
+                      <span className="font-bold text-white">{bookingDetails.name}</span>
+                    </div>
+                    <div>
+                      <span className="text-white/40 block text-[9px] uppercase font-mono">GOAL PROFILE</span>
+                      <span className="text-white/80">{bookingDetails.goal}</span>
+                    </div>
+                  </div>
+
+                  <div className="border-t border-white/5 pt-3 text-[9px] text-white/40 leading-snug">
+                    * Present this ticket page inside the physical HSR Facility for security verification.
+                  </div>
+                </div>
+
+                <div className="flex gap-4 max-w-xs mx-auto">
+                  <button 
+                    onClick={triggerWhatsApp}
+                    className="flex-1 py-3 bg-zinc-900 hover:bg-zinc-800 text-white border border-white/5 text-[10px] uppercase font-bold tracking-widest"
+                  >
+                    Ping WhatsApp
+                  </button>
+                  <button 
+                    onClick={() => {
+                      setBookingModalOpen(false);
+                      setBookingSuccess(false);
+                    }}
+                    className="flex-1 py-3 bg-[#D4AF37] text-black text-[10px] uppercase font-bold tracking-widest"
+                  >
+                    Done
+                  </button>
+                </div>
+              </div>
+            )}
+
+          </div>
+        </div>
+      )}
+
+      </main>
+
+      {/* ==========================================
+          FOOTER & NEWSLETTER
+          ========================================== */}
+      <footer className="bg-[#050505] border-t border-white/5 pt-20 pb-10 relative">
+        <div className="max-w-7xl mx-auto px-6 md:px-12 space-y-16">
+          
+          {/* Top Newsletter Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 pb-16 border-b border-white/5 items-center">
+            <div className="lg:col-span-7 space-y-4">
+              <span className="text-[10px] uppercase tracking-[0.4em] text-[#D4AF37] font-semibold">
+                STAY BUILT
+              </span>
+              <h3 className="text-2xl md:text-3xl font-display font-black text-white">
+                SUBSCRIBE TO THE FORM REPORT
+              </h3>
+              <p className="text-white/40 text-xs font-light max-w-md">
+                Get monthly deep-dives on hypertrophy science, local Bengaluru training events, and priority notice on equipment updates.
+              </p>
+            </div>
+
+            <div className="lg:col-span-5">
+              {!newsletterSubbed ? (
+                <form onSubmit={handleNewsletterSubmit} className="flex gap-2 w-full">
+                  <input 
+                    type="email" 
+                    required
+                    placeholder="Enter your email" 
+                    value={newsletterEmail}
+                    onChange={(e) => setNewsletterEmail(e.target.value)}
+                    className="bg-zinc-900 border border-white/10 px-4 py-3.5 text-xs text-white focus:outline-none focus:border-[#D4AF37] flex-1"
+                  />
+                  <button 
+                    type="submit"
+                    className="bg-[#D4AF37] hover:bg-white text-black px-6 text-xs font-bold uppercase tracking-widest transition-colors"
+                  >
+                    Subscribe
+                  </button>
+                </form>
+              ) : (
+                <div className="p-4 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 rounded text-xs font-mono uppercase tracking-wider text-center">
+                  Subscribed to the FORM Report
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Directory Links */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            
+            <div className="space-y-4">
+              <h4 className="font-serif text-2xl font-black tracking-tighter text-[#F5F5F5]">
+                <span className="bg-[#D4AF37] text-black font-sans px-1 py-0.5 rounded mr-1">F</span>ORM
+              </h4>
+              <p className="text-xs text-white/40 leading-relaxed font-light">
+                South Bengaluru's ultimate luxury fitness destination. Crafted with biomechanical excellence and custom transform protocols.
+              </p>
+            </div>
+
+            <div className="space-y-4">
+              <h5 className="text-[10px] font-mono uppercase tracking-[0.25em] text-[#D4AF37]">SERVICES</h5>
+              <ul className="space-y-2 text-xs text-white/50 font-light">
+                <li><a href="#why-choose" className="hover:text-white transition-colors">Elite Personal Training</a></li>
+                <li><a href="#why-choose" className="hover:text-white transition-colors">Metabolic Fat Loss Plans</a></li>
+                <li><a href="#why-choose" className="hover:text-white transition-colors">Postural Alignment Correction</a></li>
+                <li><a href="#equipment" className="hover:text-white transition-colors">Technogym Machine Circuits</a></li>
+                <li><a href="#contact" className="hover:text-white transition-colors">Corporate Performance Plans</a></li>
+              </ul>
+            </div>
+
+            <div className="space-y-4">
+              <h5 className="text-[10px] font-mono uppercase tracking-[0.25em] text-[#D4AF37]">NAVIGATION</h5>
+              <ul className="space-y-2 text-xs text-white/50 font-light">
+                <li><a href="#about" className="hover:text-white transition-colors">Club Philosophy</a></li>
+                <li><a href="#founder" className="hover:text-white transition-colors">Meet Sudarshan Jadav</a></li>
+                <li><a href="#equipment" className="hover:text-white transition-colors">Equipment Zone</a></li>
+                <li><a href="#success" className="hover:text-white transition-colors">Before/After Stories</a></li>
+                <li><a href="#faq" className="hover:text-white transition-colors">Frequently Asked Questions</a></li>
+              </ul>
+            </div>
+
+            <div className="space-y-4">
+              <h5 className="text-[10px] font-mono uppercase tracking-[0.25em] text-[#D4AF37]">LEGAL & SAFETY</h5>
+              <ul className="space-y-2 text-xs text-white/50 font-light text-white/40">
+                <li>HSR Sector 2 Club Member Portal</li>
+                <li>Valet Rules & Facility Policies</li>
+                <li>Biomechanical Screening Waiver</li>
+                <li>Terms & Privacy Policy</li>
+                <li>Designed in Bengaluru</li>
+              </ul>
+            </div>
+
+          </div>
+
+          {/* Bottom Copyright & Tech Badges */}
+          <div className="pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4 text-[10px] font-mono text-white/30 uppercase tracking-widest">
+            <p>© {new Date().getFullYear()} FORM Fitness. All Rights Reserved.</p>
+            <div className="flex gap-6">
+              <span>Technogym Certified</span>
+              <span>•</span>
+              <span>Olympic Standard Platforms</span>
+              <span>•</span>
+              <span>HSR Layout</span>
+            </div>
+          </div>
+
+        </div>
+      </footer>
+
+      {/* ==========================================
+          FLOATING LUXURY CONTACT & AI CONCIERGE DOCK (Right Corner)
+          ========================================== */}
+      <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
+        
+        {/* Interactive Luxury AI Chatbox Panel */}
+        {isChatOpen && (
+          <div className="w-80 md:w-96 h-[480px] bg-[#0A0A0A]/95 backdrop-blur-2xl border border-[#D4AF37]/30 rounded-xl shadow-2xl flex flex-col overflow-hidden mb-2 animate-float">
+            
+            {/* Chat Header */}
+            <div className="bg-[#121212] border-b border-white/10 p-4 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                {/* Micro golden shield logo in chat header */}
+                <svg className="w-5 h-5 text-[#D4AF37]" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <polygon points="50,5 90,25 90,75 50,95 10,75 10,25" stroke="#D4AF37" strokeWidth="3" fill="none" />
+                  <path d="M40 32H62V39H48V47H58V54H48V68H40V32Z" fill="#D4AF37" />
+                </svg>
+                <div>
+                  <h4 className="text-xs font-serif font-black tracking-widest text-[#D4AF37]">FORM CONCIERGE</h4>
+                  <div className="flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    <span className="text-[9px] text-white/40 uppercase font-mono tracking-wider">Virtual AI Assistant</span>
+                  </div>
+                </div>
+              </div>
+              <button 
+                onClick={() => setIsChatOpen(false)}
+                className="text-white/40 hover:text-white p-1 rounded transition-colors"
+                title="Minimize Concierge"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            {/* Chat Messages Log */}
+            <div className="flex-1 p-4 overflow-y-auto space-y-3 scrollbar-none flex flex-col bg-[#050505]/60">
+              {chatMessages.map((msg, i) => (
+                <div 
+                  key={i} 
+                  className={`flex flex-col max-w-[85%] ${msg.sender === 'user' ? 'self-end items-end' : 'self-start items-start'}`}
+                >
+                  <div className={`px-4 py-2.5 rounded-lg text-xs leading-relaxed ${
+                    msg.sender === 'user' 
+                      ? 'bg-[#D4AF37] text-black font-semibold rounded-br-none' 
+                      : 'bg-zinc-900 border border-white/5 text-white/90 rounded-bl-none'
+                  }`}>
+                    {msg.text}
+                  </div>
+                  <span className="text-[8px] font-mono text-white/30 uppercase mt-1 tracking-widest">{msg.timestamp}</span>
+                </div>
+              ))}
+              
+              {/* Typing state */}
+              {isAiTyping && (
+                <div className="self-start flex flex-col items-start max-w-[80%]">
+                  <div className="bg-zinc-900 border border-white/5 px-4 py-3 rounded-lg rounded-bl-none flex gap-1 items-center">
+                    <span className="w-1.5 h-1.5 bg-[#D4AF37] rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                    <span className="w-1.5 h-1.5 bg-[#D4AF37] rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                    <span className="w-1.5 h-1.5 bg-[#D4AF37] rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Quick Helper Chip Prompts */}
+            <div className="px-4 py-2 border-t border-white/5 bg-[#090909] flex gap-1.5 overflow-x-auto scrollbar-none shrink-0">
+              <button 
+                onClick={() => handleSendMessage("Are there any slots left?")}
+                className="px-2.5 py-1 text-[9px] uppercase tracking-wider font-mono text-white/50 border border-white/5 hover:border-[#D4AF37]/50 hover:text-[#D4AF37] transition-all bg-[#121212] rounded shrink-0 animate-pulse"
+              >
+                Slots Left?
+              </button>
+              <button 
+                onClick={() => handleSendMessage("Tell me about the 1:1 Online Coaching")}
+                className="px-2.5 py-1 text-[9px] uppercase tracking-wider font-mono text-white/50 border border-white/5 hover:border-[#D4AF37]/50 hover:text-[#D4AF37] transition-all bg-[#121212] rounded shrink-0"
+              >
+                1:1 Online Coaching?
+              </button>
+              <button 
+                onClick={() => handleSendMessage("Who is Sudarshan Jadhav?")}
+                className="px-2.5 py-1 text-[9px] uppercase tracking-wider font-mono text-white/50 border border-white/5 hover:border-[#D4AF37]/50 hover:text-[#D4AF37] transition-all bg-[#121212] rounded shrink-0"
+              >
+                About Coach?
+              </button>
+            </div>
+
+            {/* Input field area */}
+            <form 
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleSendMessage();
+              }}
+              className="p-3 bg-[#121212] border-t border-white/10 flex gap-2 items-center"
+            >
+              <input 
+                type="text"
+                placeholder="Ask Concierge anything..."
+                value={chatInput}
+                onChange={(e) => setChatInput(e.target.value)}
+                className="bg-zinc-900 border border-white/5 text-xs text-white px-3 py-2.5 focus:outline-none focus:border-[#D4AF37] flex-1 rounded"
+              />
+              <button 
+                type="submit"
+                className="bg-[#D4AF37] hover:bg-white text-black p-2.5 rounded transition-colors flex items-center justify-center shrink-0"
+                title="Send inquiry"
+              >
+                <Send size={14} />
+              </button>
+            </form>
+
+          </div>
+        )}
+
+        {/* The Action Buttons Row (Socials + Toggle) */}
+        <div className="flex items-center gap-2">
+          
+          {/* Floating WhatsApp Logo */}
+          <button 
+            onClick={triggerWhatsApp}
+            className="w-11 h-11 bg-[#128C7E] hover:bg-[#25D366] text-white rounded-full shadow-xl hover:scale-110 transition-all duration-300 flex items-center justify-center border border-[#25D366]/30"
+            title="Sudarshan WhatsApp Direct Helpline"
+          >
+            <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
+              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.067 2.875 1.218 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L0 24l6.335-1.662c1.746.953 3.71 1.458 5.704 1.46h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+            </svg>
+          </button>
+
+          {/* Floating Gmail Logo */}
+          <a 
+            href="mailto:jadhavkeshav809@gmail.com?subject=FORM%20HSR%20Layout%20-%20Elite%20Membership%20Inquiry"
+            className="w-11 h-11 bg-red-700 hover:bg-red-600 text-white rounded-full shadow-xl hover:scale-110 transition-all duration-300 flex items-center justify-center border border-red-500/30"
+            title="Direct Email to HSR Registrar"
+          >
+            <Mail size={18} />
+          </a>
+
+          {/* Floating Instagram Logo */}
+          <a 
+            href="https://instagram.com" 
+            target="_blank" 
+            rel="noreferrer"
+            className="w-11 h-11 bg-gradient-to-tr from-[#f9ce34] via-[#ee2a7b] to-[#6228d7] hover:brightness-110 text-white rounded-full shadow-xl hover:scale-110 transition-all duration-300 flex items-center justify-center border border-pink-500/30"
+            title="FORM Instagram Profile"
+          >
+            <Instagram size={18} />
+          </a>
+
+          {/* Glowing AI Chatbox Toggle */}
+          <button 
+            onClick={() => {
+              setIsChatOpen(!isChatOpen);
+              showToast(isChatOpen ? "Concierge chat minimized" : "Welcome to FORM Concierge");
+            }}
+            className={`w-14 h-14 rounded-full shadow-2xl flex items-center justify-center transition-all duration-300 border ${
+              isChatOpen 
+                ? "bg-white text-black border-white" 
+                : "bg-black text-[#D4AF37] border-[#D4AF37] hover:bg-[#D4AF37] hover:text-black shadow-[#D4AF37]/20 hover:scale-105"
+            }`}
+            title="Toggle AI Concierge Chatbox"
+          >
+            {isChatOpen ? <X size={22} /> : <MessageSquare size={22} className="animate-pulse" />}
+          </button>
+
+        </div>
+
+      </div>
+
+      </div> {/* End of smooth fade-in layout wrapper */}
+    </div>
+  );
+}
